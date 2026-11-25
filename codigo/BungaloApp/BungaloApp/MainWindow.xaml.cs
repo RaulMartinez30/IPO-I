@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace BungaloApp
@@ -14,6 +15,7 @@ namespace BungaloApp
         private bool suprimir;
         private DateTime ultimaActividad = DateTime.Now;
         private readonly DispatcherTimer timer = new DispatcherTimer();
+        private readonly DispatcherTimer toastTimer = new DispatcherTimer();
 
         public MainWindow()
         {
@@ -33,6 +35,7 @@ namespace BungaloApp
             PreviewKeyDown += MainWindow_PreviewKeyDown;
             timer.Interval = TimeSpan.FromSeconds(20);
             timer.Tick += Timer_Tick;
+            toastTimer.Tick += ToastTimer_Tick;
             timer.Start();
             Closed += (s, e) => timer.Stop();
         }
@@ -42,7 +45,12 @@ namespace BungaloApp
         private void ConstruirTextos()
         {
             txtUltimoAcceso.Text = Loc.T("ultimo") + ": " + DateTime.Now.ToString("dd/MM/yyyy | HH:mm") + "h";
-            btnIdioma.Content = AppSettings.Idioma;
+            // El botón de idioma muestra la bandera del idioma actual (si no hubiera imagen, el texto ES/EN)
+            var bandera = Util.Bandera(AppSettings.Idioma);
+            if (bandera != null)
+                btnIdioma.Content = new Image { Source = bandera, Height = 22, Stretch = Stretch.Uniform };
+            else
+                btnIdioma.Content = AppSettings.Idioma;
             btnIdioma.ToolTip = Loc.T("cambiarIdioma");
             btnAyuda.ToolTip = Loc.T("ayuda");
             btnAjustes.ToolTip = Loc.T("ajustes");
@@ -76,7 +84,20 @@ namespace BungaloApp
                 Text = Loc.T(clave), FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.Wrap
             });
-            lstNav.Items.Add(new ListBoxItem { Tag = clave, Content = sp });
+            lstNav.Items.Add(new ListBoxItem { Tag = clave, Content = sp, ToolTip = TooltipNav(clave) });
+        }
+
+        private static string TooltipNav(string clave)
+        {
+            switch (clave)
+            {
+                case "panel": return "Panel principal: resumen del complejo y gráficas (Ctrl+1)";
+                case "reservas": return "Reservas: consultar, crear y modificar reservas (Ctrl+2)";
+                case "alojamientos": return "Alojamientos: parcelas y bungalows, y su disponibilidad (Ctrl+3)";
+                case "actividades": return "Actividades: gestión de las actividades del camping (Ctrl+4)";
+                case "personal": return "Personal: guías y monitores contratados (Ctrl+5)";
+                default: return null;
+            }
         }
 
         private void MarcarNav(string clave)
@@ -93,9 +114,9 @@ namespace BungaloApp
             UserControl vista;
             switch (clave)
             {
-                case "reservas": vista = new ReservasView(); break;
+                case "reservas": vista = new ReservasView(seleccion); break;
                 case "alojamientos": vista = new AlojamientosView(seleccion); break;
-                case "actividades": vista = new ActividadesView(); break;
+                case "actividades": vista = new ActividadesView(seleccion); break;
                 case "personal": vista = new PersonalView(); break;
                 default: clave = "panel"; vista = new DashboardView(); break;
             }
@@ -136,6 +157,44 @@ namespace BungaloApp
             }
         }
 
+        // ---------- Aviso flotante (no bloquea la ventana, a diferencia de un MessageBox) ----------
+
+        public void MostrarToast(string mensaje, bool error = false)
+        {
+            txtToast.Text = mensaje;
+            toast.Background = new SolidColorBrush(error ? Color.FromRgb(0xD3, 0x2F, 0x2F) : Color.FromRgb(0x2E, 0x9E, 0x4F));
+            toast.Visibility = Visibility.Visible;
+            toast.BeginAnimation(OpacityProperty, null);
+            toastDesp.BeginAnimation(TranslateTransform.YProperty, null);
+
+            if (AppSettings.ReducirAnimaciones)
+            {
+                toast.Opacity = 1;
+                toastDesp.Y = 0;
+            }
+            else
+            {
+                toast.Opacity = 0;
+                toastDesp.Y = 20;
+                toast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+                toastDesp.BeginAnimation(TranslateTransform.YProperty,
+                    new DoubleAnimation(20, 0, TimeSpan.FromMilliseconds(260)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            }
+
+            toastTimer.Stop();
+            toastTimer.Interval = TimeSpan.FromSeconds(error ? 4.5 : 2.8);
+            toastTimer.Start();
+        }
+
+        private void ToastTimer_Tick(object sender, EventArgs e)
+        {
+            toastTimer.Stop();
+            if (AppSettings.ReducirAnimaciones) { toast.Visibility = Visibility.Collapsed; return; }
+            var a = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(350));
+            a.Completed += (s, ev) => { if (!toastTimer.IsEnabled) toast.Visibility = Visibility.Collapsed; };
+            toast.BeginAnimation(OpacityProperty, a);
+        }
+
         // ---------- Cabecera ----------
 
         private void ActualizarAvisos()
@@ -146,11 +205,17 @@ namespace BungaloApp
         private void btnAvisos_Click(object sender, RoutedEventArgs e)
         {
             var menu = new ContextMenu { PlacementTarget = btnAvisos, Placement = PlacementMode.Bottom };
-            var avisos = DataStore.ObtenerAvisos();
+            var avisos = DataStore.ObtenerAvisosDetallados();
             if (avisos.Count == 0)
                 menu.Items.Add(new MenuItem { Header = Loc.T("sinAvisos"), IsEnabled = false });
-            foreach (string a in avisos)
-                menu.Items.Add(new MenuItem { Header = a });
+            foreach (Aviso a in avisos)
+            {
+                Aviso av = a;
+                var mi = new MenuItem { Header = av.Texto, ToolTip = Loc.Translate(av.Ayuda), Cursor = Cursors.Hand };
+                // al pulsar, lleva a la pantalla donde se resuelve el aviso
+                mi.Click += (o, ev) => Navegar(av.Destino, av.Seleccion);
+                menu.Items.Add(mi);
+            }
             menu.IsOpen = true;
         }
 

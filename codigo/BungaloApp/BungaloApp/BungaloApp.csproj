@@ -67,12 +67,22 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="AppSettings.cs" />
+    <Compile Include="HoraPicker.xaml.cs">
+      <DependentUpon>HoraPicker.xaml</DependentUpon>
+    </Compile>
     <Compile Include="LoginWindow.xaml.cs">
       <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="RecuperarPasswordWindow.xaml.cs">
+      <DependentUpon>RecuperarPasswordWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="SplashWindow.xaml.cs">
       <DependentUpon>SplashWindow.xaml</DependentUpon>
     </Compile>
+    <Page Include="HoraPicker.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="LoginWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -88,6 +98,14 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="NumeroBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="RecuperarPasswordWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="SplashWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -106,6 +124,9 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Compile Include="Views\MapaControl.cs" />
+    <Compile Include="NumeroBox.xaml.cs">
+      <DependentUpon>NumeroBox.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\ReservasView.xaml.cs">
       <DependentUpon>ReservasView.xaml</DependentUpon>
       <SubType>Code</SubType>

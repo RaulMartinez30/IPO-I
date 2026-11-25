@@ -1,0 +1,5 @@
+<UserControl x:Class="BungaloApp.HoraPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ComboBox x:Name="cmb" MinWidth="80" SelectionChanged="Cambio"/>
+</UserControl>

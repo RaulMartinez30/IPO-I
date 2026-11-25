@@ -9,16 +9,16 @@
                 <StackPanel>
                     <TextBlock x:Name="lblResumen" Style="{StaticResource H1}"/>
                     <UniformGrid Columns="4" Margin="0,10,0,0">
-                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12">
+                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12" ToolTip="Reservas con entrada prevista para hoy">
                             <TextBlock x:Name="kpiEntradas" Foreground="Black" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
                         </Border>
-                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12">
+                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12" ToolTip="Alojamientos disponibles ahora mismo">
                             <TextBlock x:Name="kpiLibres" Foreground="Black" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
                         </Border>
-                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12">
+                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12" ToolTip="Porcentaje de alojamientos ocupados">
                             <TextBlock x:Name="kpiOcupacion" Foreground="Black" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
                         </Border>
-                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12">
+                        <Border Background="#D0D0D0" BorderBrush="Black" BorderThickness="2" Margin="8" Padding="12" ToolTip="Empleados en activo (sin baja)">
                             <TextBlock x:Name="kpiPersonal" Foreground="Black" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
                         </Border>
                     </UniformGrid>
@@ -37,7 +37,7 @@
                     <StackPanel>
                         <TextBlock x:Name="lblMapa" Style="{StaticResource H2}"/>
                         <TextBlock x:Name="lblMapaTitulo" FontWeight="SemiBold" FontSize="12"/>
-                        <Border x:Name="hostMapa" Height="340" Margin="0,6" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" ClipToBounds="True"/>
+                        <Border x:Name="hostMapa" ToolTip="Haz clic en un alojamiento del mapa para abrir su ficha" Height="340" Margin="0,6" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" ClipToBounds="True"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Rectangle Width="14" Height="14" Fill="#4CAF50" Stroke="Black" Margin="4"/>
                             <TextBlock x:Name="lblLibre" VerticalAlignment="Center" Margin="0,0,14,0"/>

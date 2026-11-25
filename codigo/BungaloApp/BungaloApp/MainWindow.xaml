@@ -17,6 +17,7 @@
         </Style>
 
         <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -88,13 +89,24 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <ListBox x:Name="lstNav" Grid.Column="0" Background="{DynamicResource PanelBg}"
+            <ListBox x:Name="lstNav" Grid.Column="0" Background="{DynamicResource PanelBg}" Foreground="{DynamicResource TextBrush}"
                      BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,2,0"
                      ItemContainerStyle="{StaticResource NavItem}"
                      HorizontalContentAlignment="Stretch"
-                     SelectionChanged="lstNav_SelectionChanged"/>
+                     SelectionChanged="lstNav_SelectionChanged"
+                     ToolTip="Menú de navegación: elige la sección (atajos Ctrl+1 a Ctrl+5)"/>
 
             <ContentControl x:Name="contenido" Grid.Column="1"/>
         </Grid>
+
+        <!-- Aviso flotante no bloqueante (guardado, errores, etc.) -->
+        <Border x:Name="toast" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
+                Padding="18,10" CornerRadius="6" BorderBrush="Black" BorderThickness="2" Background="#2E9E4F"
+                Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="toastDesp" Y="20"/>
+            </Border.RenderTransform>
+            <TextBlock x:Name="txtToast" Foreground="White" FontWeight="Bold" TextWrapping="Wrap" MaxWidth="520"/>
+        </Border>
     </Grid>
 </Window>

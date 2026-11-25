@@ -9,12 +9,12 @@ namespace BungaloApp
 {
     public partial class GraficasWindow : Window
     {
-        // Datos de ejemplo (3 días). Sustituir por datos reales cuando haya histórico.
-        private readonly string[] dias;
-        private readonly double[] entradas = { 8, 10, 12 };
-        private readonly double[] libres = { 22, 25, 19 };
-        private readonly double[] ocupacion = { 80, 85, 88 };
-        private readonly double[] personal = { 9, 10, 10 };
+        // Datos de ejemplo generados a partir de la fecha (son siempre los mismos para el mismo día).
+        // Sustituir por datos reales cuando haya histórico.
+        private const int MaxDias = 14;
+        private bool cargando;
+        private string[] dias;
+        private double[] entradas, libres, ocupacion, personal;
         private static readonly string[] colores = { "#1A73E8", "#E53935", "#43A047", "#FB8C00" };
 
         public GraficasWindow()
@@ -22,9 +22,13 @@ namespace BungaloApp
             InitializeComponent();
             AppSettings.IdiomaChanged += ActualizarIdioma;
             Closed += (s, e) => AppSettings.IdiomaChanged -= ActualizarIdioma;
-            DateTime h = DateTime.Today;
-            dias = new[] { h.AddDays(-2).ToString("dd/MM"), h.AddDays(-1).ToString("dd/MM"), h.ToString("dd/MM") };
-            lblRango.Text = h.AddDays(-2).ToString("dd/MM/yyyy") + " - " + h.ToString("dd/MM/yyyy");
+            dpDesde.DisplayDateEnd = DateTime.Today;
+            dpHasta.DisplayDateEnd = DateTime.Today;
+            cargando = true;
+            dpHasta.SelectedDate = DateTime.Today;
+            dpDesde.SelectedDate = DateTime.Today.AddDays(-2);
+            cargando = false;
+            CargarDatos();
             ActualizarIdioma(null, EventArgs.Empty);
             cmbMetrica.SelectedIndex = 0;
         }
@@ -46,6 +50,59 @@ namespace BungaloApp
         {
             if (lienzo == null || cmbMetrica.SelectedIndex < 0 || rbCirculo == null) return;
             Dibujar();
+        }
+
+        private static double Pseudo(DateTime d, int serie, int min, int max)
+        {
+            var r = new Random(d.Year * 10000 + d.Month * 100 + d.Day + serie * 7919);
+            return r.Next(min, max + 1);
+        }
+
+        private void CargarDatos()
+        {
+            DateTime d = dpDesde.SelectedDate ?? DateTime.Today.AddDays(-2);
+            DateTime h = dpHasta.SelectedDate ?? DateTime.Today;
+            int n = Math.Max(1, (h - d).Days + 1);
+            dias = new string[n];
+            entradas = new double[n]; libres = new double[n]; ocupacion = new double[n]; personal = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                DateTime f = d.AddDays(i);
+                dias[i] = f.ToString("dd/MM");
+                entradas[i] = Pseudo(f, 1, 5, 15);
+                libres[i] = Pseudo(f, 2, 15, 30);
+                ocupacion[i] = Pseudo(f, 3, 70, 95);
+                personal[i] = Pseudo(f, 4, 8, 12);
+            }
+        }
+
+        private void CambioFechas(object sender, SelectionChangedEventArgs e)
+        {
+            if (cargando || dpDesde.SelectedDate == null || dpHasta.SelectedDate == null) return;
+            DateTime d = dpDesde.SelectedDate.Value, h = dpHasta.SelectedDate.Value;
+            string aviso = null;
+
+            cargando = true;
+            if (d > h)
+            {
+                // manda la fecha que acaba de tocar el usuario; la otra se ajusta
+                if (sender == dpDesde) { h = d; dpHasta.SelectedDate = h; }
+                else { d = h; dpDesde.SelectedDate = d; }
+                aviso = "La fecha inicial no puede ser posterior a la final: se ha ajustado el otro extremo.";
+            }
+            if ((h - d).Days + 1 > MaxDias)
+            {
+                if (sender == dpDesde) { h = d.AddDays(MaxDias - 1); if (h > DateTime.Today) h = DateTime.Today; dpHasta.SelectedDate = h; }
+                else { d = h.AddDays(-(MaxDias - 1)); dpDesde.SelectedDate = d; }
+                aviso = "El periodo máximo es de " + MaxDias + " días: se ha ajustado el otro extremo.";
+            }
+            cargando = false;
+
+            lblAviso.Text = aviso;
+            lblAviso.Visibility = aviso == null ? Visibility.Collapsed : Visibility.Visible;
+
+            CargarDatos();
+            if (lienzo != null && cmbMetrica.SelectedIndex >= 0) Dibujar();
         }
 
         private double[] Serie()
@@ -106,14 +163,14 @@ namespace BungaloApp
 
                 if (barras)
                 {
-                    var r = new Rectangle { Width = paso * 0.5, Height = abajo - y, Fill = Color(i), Stroke = Brushes.Black, StrokeThickness = 1 };
+                    var r = new Rectangle { ToolTip = dias[i] + ": " + v[i], Width = paso * 0.5, Height = abajo - y, Fill = Color(i), Stroke = Brushes.Black, StrokeThickness = 1 };
                     Canvas.SetLeft(r, cx - paso * 0.25); Canvas.SetTop(r, y);
                     lienzo.Children.Add(r);
                 }
                 else
                 {
                     linea.Points.Add(new Point(cx, y));
-                    var p = new Ellipse { Width = 10, Height = 10, Fill = Color(0), Stroke = Brushes.Black };
+                    var p = new Ellipse { ToolTip = dias[i] + ": " + v[i], Width = 10, Height = 10, Fill = Color(0), Stroke = Brushes.Black };
                     Canvas.SetLeft(p, cx - 5); Canvas.SetTop(p, y - 5);
                     lienzo.Children.Add(p);
                 }
@@ -126,6 +183,18 @@ namespace BungaloApp
             double total = v.Sum();
             Point c = new Point(220, 170);
             double radio = 130, ang = -Math.PI / 2;
+            double pasoLey = Math.Min(32, 300.0 / v.Length);
+            double y0 = Math.Max(10, 170 - pasoLey * v.Length / 2);
+
+            if (v.Length == 1)
+            {
+                var e1 = new Ellipse { Width = radio * 2, Height = radio * 2, Fill = Color(0), Stroke = Brushes.White, StrokeThickness = 2,
+                                       ToolTip = dias[0] + ": " + v[0] + " (100%)" };
+                Canvas.SetLeft(e1, c.X - radio); Canvas.SetTop(e1, c.Y - radio);
+                lienzo.Children.Add(e1);
+                Texto(dias[0] + ": " + v[0] + " (100%)", 456, y0, 13);
+                return;
+            }
 
             for (int i = 0; i < v.Length; i++)
             {
@@ -137,13 +206,14 @@ namespace BungaloApp
                 fig.Segments.Add(new LineSegment(ini, true));
                 fig.Segments.Add(new ArcSegment(fin, new Size(radio, radio), 0, barrido > Math.PI, SweepDirection.Clockwise, true));
                 var geo = new PathGeometry(); geo.Figures.Add(fig);
-                lienzo.Children.Add(new Path { Data = geo, Fill = Color(i), Stroke = Brushes.White, StrokeThickness = 2 });
+                lienzo.Children.Add(new Path { Data = geo, Fill = Color(i), Stroke = Brushes.White, StrokeThickness = 2,
+                    ToolTip = dias[i] + ": " + v[i] + " (" + Math.Round(100 * v[i] / total) + "%)" });
 
                 // Leyenda
                 var cuadro = new Rectangle { Width = 16, Height = 16, Fill = Color(i), Stroke = Brushes.Black };
-                Canvas.SetLeft(cuadro, 430); Canvas.SetTop(cuadro, 120 + i * 32);
+                Canvas.SetLeft(cuadro, 430); Canvas.SetTop(cuadro, y0 + i * pasoLey);
                 lienzo.Children.Add(cuadro);
-                Texto(dias[i] + ": " + v[i] + " (" + Math.Round(100 * v[i] / total) + "%)", 456, 119 + i * 32, 13);
+                Texto(dias[i] + ": " + v[i] + " (" + Math.Round(100 * v[i] / total) + "%)", 456, y0 - 1 + i * pasoLey, 13);
 
                 ang += barrido;
             }

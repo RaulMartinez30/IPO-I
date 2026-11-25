@@ -5,9 +5,9 @@
         Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}">
     <DockPanel Margin="8">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Aceptar" Style="{StaticResource BtnAzul}" Click="Aceptar_Click"/>
-            <Button Content="Cancelar" Style="{StaticResource BtnRojo}" Click="Cancelar_Click"/>
-            <Button Content="Aplicar" Style="{StaticResource BtnGris}" Click="Aplicar_Click"/>
+            <Button Content="Aceptar" Style="{StaticResource BtnAzul}" Click="Aceptar_Click" ToolTip="Guardar los cambios y cerrar la ventana"/>
+            <Button Content="Cancelar" Style="{StaticResource BtnRojo}" Click="Cancelar_Click" ToolTip="Descartar los cambios y cerrar la ventana"/>
+            <Button Content="Aplicar" Style="{StaticResource BtnGris}" Click="Aplicar_Click" ToolTip="Aplicar los cambios sin cerrar la ventana"/>
         </StackPanel>
 
         <TabControl x:Name="tabs" TabStripPlacement="Left" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="2">
@@ -28,7 +28,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Cerrar sesión automáticamente en:" VerticalAlignment="Center"/>
-                        <ComboBox x:Name="cmbCierre" Width="100" Margin="8,0,0,0"/>
+                        <ComboBox x:Name="cmbCierre" ToolTip="Tiempo de inactividad tras el cual se cierra la sesión" Width="100" Margin="8,0,0,0"/>
                     </StackPanel>
                 </StackPanel></ScrollViewer>
             </TabItem>
@@ -40,7 +40,7 @@
                     <TextBlock Text="Modo de color:" Margin="0,6"/>
                     <RadioButton x:Name="rbClaro" Content="Modo Claro" GroupName="tema" Margin="0,4"/>
                     <RadioButton x:Name="rbOscuro" Content="Modo Oscuro" GroupName="tema" Margin="0,4"/>
-                    <RadioButton x:Name="rbSistema" Content="Sincronizar con el Sistema" GroupName="tema" Margin="0,4"/>
+                    <RadioButton x:Name="rbSistema" ToolTip="Usar el mismo tema que Windows" Content="Sincronizar con el Sistema" GroupName="tema" Margin="0,4"/>
                 </StackPanel>
             </TabItem>
 
@@ -56,14 +56,14 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <TextBlock Text="Modo daltónico:" VerticalAlignment="Center"/>
-                        <ComboBox x:Name="cmbDaltonico" Width="150" Margin="8,0,0,0"/>
+                        <ComboBox x:Name="cmbDaltonico" ToolTip="Adaptar los colores para personas con daltonismo" Width="150" Margin="8,0,0,0"/>
                     </StackPanel>
-                    <CheckBox x:Name="chkContraste" Content="Forzar modo de alto contraste" Margin="0,12,0,0"/>
+                    <CheckBox x:Name="chkContraste" ToolTip="Aumenta el contraste para leer mejor la interfaz" Content="Forzar modo de alto contraste" Margin="0,12,0,0"/>
                     <TextBlock Text="Comprensión y Motricidad" Style="{StaticResource H2}" Margin="0,20,0,4"/>
-                    <CheckBox x:Name="chkAnimaciones" Content="Reducir animaciones y transiciones"/>
+                    <CheckBox x:Name="chkAnimaciones" ToolTip="Desactiva las animaciones y transiciones" Content="Reducir animaciones y transiciones"/>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <TextBlock Text="Atajos de teclado:" VerticalAlignment="Center"/>
-                        <Button Content="⌨ Configurar atajos" Style="{StaticResource BtnGris}" Click="Atajos_Click"/>
+                        <Button Content="⌨ Configurar atajos" Style="{StaticResource BtnGris}" Click="Atajos_Click" ToolTip="Ver los atajos de teclado disponibles"/>
                     </StackPanel>
                 </StackPanel></ScrollViewer>
             </TabItem>
@@ -93,15 +93,15 @@
                     <CheckBox x:Name="chkNCheck" Content="Check-ins pendientes" Margin="0,3"/>
                     <CheckBox x:Name="chkNAct" Content="Actividades sin monitor" Margin="0,3"/>
                     <TextBlock Text="Canales y Sonidos" Style="{StaticResource H2}" Margin="0,18,0,4"/>
-                    <CheckBox x:Name="chkNEmerg" Content="Notificaciones emergentes" Margin="0,3"/>
+                    <CheckBox x:Name="chkNEmerg" ToolTip="Mostrar las notificaciones en ventanas emergentes" Content="Notificaciones emergentes" Margin="0,3"/>
                     <CheckBox x:Name="chkNSonido" Content="Activar sonido (para notificaciones importantes)" Margin="0,3"/>
                     <StackPanel Orientation="Horizontal" Margin="0,6">
                         <TextBlock Text="Sonido:" VerticalAlignment="Center"/>
                         <ComboBox x:Name="cmbSonido" Width="120" Margin="8,0"/>
-                        <Button Content="🔊 Probar notificaciones" Style="{StaticResource BtnGris}" Click="Probar_Click"/>
+                        <Button Content="🔊 Probar notificaciones" Style="{StaticResource BtnGris}" Click="Probar_Click" ToolTip="Reproducir el sonido elegido para comprobarlo"/>
                     </StackPanel>
                     <TextBlock Text="Modo Silencio" Style="{StaticResource H2}" Margin="0,18,0,4"/>
-                    <CheckBox x:Name="chkSilencio" Content="Activar modo silencio"/>
+                    <CheckBox x:Name="chkSilencio" ToolTip="Silencia todos los sonidos de la aplicación" Content="Activar modo silencio"/>
                 </StackPanel></ScrollViewer>
             </TabItem>
 

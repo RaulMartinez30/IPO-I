@@ -37,6 +37,7 @@ namespace BungaloApp
         public static bool AltoContraste = false;
         public static string ModoDaltonico = "Desactivado";
         public static bool ReducirAnimaciones = false;
+        public static bool Oscuro = false;             // lo calcula Aplicar() (tema oscuro o alto contraste)
 
         // Preferencias
         public static string ZonaHoraria = "UTC+1 (Europa/Madrid)";
@@ -72,24 +73,32 @@ namespace BungaloApp
         {
             var r = Application.Current.Resources;
             string t = Tema == "Sistema" ? (SistemaEsClaro() ? "Claro" : "Oscuro") : Tema;
+            Oscuro = AltoContraste || t == "Oscuro";
 
             if (AltoContraste)
             {
                 r["AppBg"] = B("#000000"); r["PanelBg"] = B("#000000"); r["TextBrush"] = B("#FFFF00");
                 r["LineBrush"] = B("#FFFFFF"); r["MutedBrush"] = B("#FFFFFF");
+                r["AltRowBg"] = B("#141414"); r["HeaderBg"] = B("#2B2B2B"); r["GridLineBrush"] = B("#FFFFFF");
             }
             else if (t == "Oscuro")
             {
                 r["AppBg"] = B("#1E2128"); r["PanelBg"] = B("#2A2E37"); r["TextBrush"] = B("#EDEDED");
                 r["LineBrush"] = B("#8A8F9A"); r["MutedBrush"] = B("#A0A5B0");
+                r["AltRowBg"] = B("#323743"); r["HeaderBg"] = B("#3A3F4B"); r["GridLineBrush"] = B("#4A4F5A");
             }
             else
             {
                 r["AppBg"] = B("#F2F4F7"); r["PanelBg"] = B("#FFFFFF"); r["TextBrush"] = B("#1E1E1E");
                 r["LineBrush"] = B("#000000"); r["MutedBrush"] = B("#6B6B6B");
+                r["AltRowBg"] = B("#F0F0F0"); r["HeaderBg"] = B("#CFCFCF"); r["GridLineBrush"] = B("#DDDDDD");
             }
 
-            foreach (Window w in Application.Current.Windows) w.FontSize = TamanoTexto;
+            foreach (Window w in Application.Current.Windows)
+            {
+                w.FontSize = TamanoTexto;
+                if (w.IsLoaded) Util.TituloOscuro(w, Oscuro);
+            }
         }
     }
 }

@@ -21,7 +21,7 @@
                 </Grid>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <TextBlock x:Name="lblTotal" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="Nuevo empleado  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click" ToolTip="Añadir un nuevo empleado"/>
+                    <Button Content="Nuevo empleado  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
                 </DockPanel>
                 <DataGrid x:Name="dgPersonal" SelectionChanged="dgPersonal_SelectionChanged">
                     <DataGrid.Columns>
@@ -47,9 +47,9 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DE EMPLEADO" Style="{StaticResource H2}"/>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click" ToolTip="Guardar cambios del empleado"/>
-                    <Button x:Name="btnBaja" Content="DAR BAJA" Style="{StaticResource BtnRojo}" Click="Baja_Click" ToolTip="Dar de baja al empleado"/>
-                    <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar cambios"/>
+                    <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
+                    <Button x:Name="btnBaja" Content="DAR BAJA" Style="{StaticResource BtnRojo}" Click="Baja_Click" ToolTip="Dar de baja al empleado: sus actividades futuras quedarán sin monitor"/>
+                    <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,6,0">
@@ -65,7 +65,7 @@
                                         </Image>
                                     </Grid>
                                 </Border>
-                                <Button Content="Subir/cambiar foto" Style="{StaticResource BtnGris}" Padding="6,2" FontSize="11" Click="Foto_Click"/>
+                                <Button Content="Subir/cambiar foto" Style="{StaticResource BtnGris}" Padding="6,2" FontSize="11" Click="Foto_Click" ToolTip="Elegir una fotografía reciente del empleado"/>
                             </StackPanel>
                             <StackPanel Margin="14,0,0,0" Width="170">
                                 <TextBlock Text="Nombre" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
@@ -79,7 +79,7 @@
                         <TextBlock Text="E-mail" Style="{StaticResource Lbl}"/>
                         <TextBox x:Name="txtEmail"/>
                         <TextBlock Text="IDIOMAS (ej. ES / EN)" Style="{StaticResource Lbl}"/>
-                        <TextBox x:Name="txtIdiomas"/>
+                        <TextBox x:Name="txtIdiomas" ToolTip="Escribe los idiomas separados por barras. Ej.: ES / EN"/>
                         <TextBlock Text="ESPECIALIDADES" Style="{StaticResource Lbl}"/>
                         <TextBox x:Name="txtEspecialidad"/>
                         <TextBlock Text="FORMACIÓN Y TITULACIÓN" Style="{StaticResource Lbl}"/>

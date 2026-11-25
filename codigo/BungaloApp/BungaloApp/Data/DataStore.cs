@@ -98,17 +98,51 @@ namespace BungaloApp
             };
         }
 
-        /// <summary>Avisos que se muestran al pulsar el botón AVISOS.</summary>
-        public static List<string> ObtenerAvisos()
+        /// <summary>Avisos que se muestran al pulsar el botón AVISOS, con la pantalla a la que llevan.</summary>
+        public static List<Aviso> ObtenerAvisosDetallados()
         {
-            var l = new List<string>();
+            var l = new List<Aviso>();
             int limp = Alojamientos.Count(a => a.Estado == "Esp. Limpieza");
             int chk = Reservas.Count(r => r.Estado == "Pendiente");
             int act = Actividades.Count(a => a.Fecha >= DateTime.Today && a.SinMonitor);
-            if (limp > 0) l.Add("⚠ " + string.Format(Loc.T("avLimpieza"), limp));
-            if (chk > 0) l.Add("⏰ " + string.Format(Loc.T("avCheckins"), chk));
-            if (act > 0) l.Add("⚠ " + string.Format(Loc.T("avActividad"), act));
+            var aloLimpieza = Alojamientos.FirstOrDefault(a => a.Estado == "Esp. Limpieza");
+
+            if (limp > 0) l.Add(new Aviso
+            {
+                Texto = "⚠ " + string.Format(Loc.T("avLimpieza"), limp),
+                Ayuda = "Ir a los alojamientos pendientes de limpieza",
+                Destino = "alojamientos",
+                Seleccion = aloLimpieza != null ? aloLimpieza.Nombre : null
+            });
+            if (chk > 0) l.Add(new Aviso
+            {
+                Texto = "⏰ " + string.Format(Loc.T("avCheckins"), chk),
+                Ayuda = "Ver las reservas pendientes de confirmar",
+                Destino = "reservas",
+                Seleccion = "filtro:Pendiente"
+            });
+            if (act > 0) l.Add(new Aviso
+            {
+                Texto = "⚠ " + string.Format(Loc.T("avActividad"), act),
+                Ayuda = "Ver las actividades sin monitor",
+                Destino = "actividades",
+                Seleccion = "sinmonitor"
+            });
             return l;
         }
+
+        public static List<string> ObtenerAvisos()
+        {
+            return ObtenerAvisosDetallados().Select(a => a.Texto).ToList();
+        }
+    }
+
+    /// <summary>Un aviso del sistema: texto, ayuda y pantalla (y elemento) a la que lleva al pulsarlo.</summary>
+    public class Aviso
+    {
+        public string Texto { get; set; }
+        public string Ayuda { get; set; }
+        public string Destino { get; set; }
+        public string Seleccion { get; set; }
     }
 }

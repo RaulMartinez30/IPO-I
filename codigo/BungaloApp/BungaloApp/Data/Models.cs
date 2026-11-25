@@ -51,6 +51,7 @@ namespace BungaloApp
         public bool Mascotas { get; set; }
         public double Lat { get; set; }             // latitud  (0 = sin ubicar)
         public double Lng { get; set; }             // longitud (0 = sin ubicar)
+        public System.Collections.Generic.List<string> Fotos { get; set; } = new System.Collections.Generic.List<string>();   // galería (rutas de archivo)
 
         public string TipoLoc { get { return Loc.Translate(Tipo); } }
         public string EstadoLoc { get { return Loc.Translate(Estado); } }
@@ -100,6 +101,17 @@ namespace BungaloApp
         public string MonitorLoc { get { return SinMonitor ? Loc.Translate("Sin asignar") : Monitor; } }
         public string NombreLoc { get { return Loc.Translate(Nombre); } }
         public string Plazas { get { return Inscritos + "/" + CupoMax + (Inscritos >= CupoMax ? " " + Loc.Translate("(Lleno)") : ""); } }
+
+        public string EstadoAyuda
+        {
+            get
+            {
+                if (SinMonitor) return Loc.Translate("Sin monitor asignado");
+                if (Inscritos < CupoMin) return Loc.Translate("Faltan inscritos para alcanzar el cupo mínimo");
+                if (Inscritos >= CupoMax) return Loc.Translate("Actividad completa: no quedan plazas");
+                return Loc.Translate("Actividad lista: monitor asignado y cupo cubierto");
+            }
+        }
 
         public string EstadoIcono
         {

@@ -1,6 +1,7 @@
 <UserControl x:Class="BungaloApp.ReservasView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:BungaloApp">
     <Grid Margin="6">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.1*"/>
@@ -48,9 +49,9 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="NUEVA / DETALLES DE RESERVA" Style="{StaticResource H2}"/>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click" ToolTip="Guardar cambios de la reserva"/>
-                    <Button Content="ELIMINAR" Style="{StaticResource BtnRojo}" ToolTip="Eliminar esta reserva" Click="Eliminar_Click"/>
-                    <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar cambios"/>
+                    <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
+                    <Button Content="ELIMINAR" Style="{StaticResource BtnRojo}" ToolTip="Eliminar esta reserva (se pedirá confirmación)" Click="Eliminar_Click"/>
+                    <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -59,18 +60,32 @@
                         <GroupBox Header="👤 CLIENTE" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
                                 <TextBlock Text="Nombre:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="txtNombre" ToolTip="Nombre completo del cliente"/>
-                                <TextBlock Text="DNI:" Style="{StaticResource Lbl}"/>
-                                <TextBox x:Name="txtDni" MaxLength="9" ToolTip="Documento nacional de identidad"/>
-                                <TextBlock Text="Teléfono:" Style="{StaticResource Lbl}"/>
-                                <TextBox x:Name="txtTelefono" MaxLength="9" ToolTip="Número de teléfono"/>
+                                <TextBox x:Name="txtNombre"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="DNI:" Style="{StaticResource Lbl}"/>
+                                        <TextBox x:Name="txtDni" MaxLength="9" Width="140" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Teléfono:" Style="{StaticResource Lbl}"/>
+                                        <TextBox x:Name="txtTelefono" MaxLength="9" Width="140" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Grid>
                                 <TextBlock Text="E-mail:" Style="{StaticResource Lbl}"/>
-                                <TextBox x:Name="txtEmail" ToolTip="Correo electrónico del cliente"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <CheckBox x:Name="chkVehiculo" Content="Vehículo" VerticalAlignment="Center" Checked="chkVehiculo_Changed" Unchecked="chkVehiculo_Changed" ToolTip="Indicar si el cliente trae vehículo"/>
-                                    <TextBlock Text="Matrícula:" Style="{StaticResource Lbl}" Margin="16,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="txtMatricula" Width="110"/>
-                                    <CheckBox x:Name="chkMascota" Content="Mascota" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                                <TextBox x:Name="txtEmail"/>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <CheckBox x:Name="chkVehiculo" Content="Vehículo" VerticalAlignment="Center" Checked="chkVehiculo_Changed" Unchecked="chkVehiculo_Changed"/>
+                                    <CheckBox x:Name="chkMascota" Content="Mascota" Margin="24,0,0,0" VerticalAlignment="Center" ToolTip="El cliente viaja con mascota"/>
+                                </WrapPanel>
+                                <!-- La matrícula solo aparece si se marca «Vehículo» -->
+                                <StackPanel x:Name="pnlMatricula" Visibility="Collapsed">
+                                    <TextBlock Text="Matrícula:" Style="{StaticResource Lbl}"/>
+                                    <TextBox x:Name="txtMatricula" Width="140" HorizontalAlignment="Left"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
@@ -84,46 +99,53 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="Alojamiento:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                                        <ComboBox x:Name="cmbAloj" Width="150" HorizontalAlignment="Left" SelectionChanged="cmbAloj_SelectionChanged"/>
+                                        <ComboBox x:Name="cmbAloj" Width="150" HorizontalAlignment="Left" SelectionChanged="cmbAloj_SelectionChanged" ToolTip="Elige el alojamiento: verás su foto, equipamiento y estado"/>
                                         <TextBlock Text="Equipamiento:" Style="{StaticResource Lbl}"/>
-                                        <TextBlock x:Name="lblEquip" TextWrapping="Wrap"/>
+                                        <WrapPanel x:Name="pnlEquip" Margin="0,2,0,0"/>
                                         <TextBlock x:Name="lblEstadoAloj" Margin="0,8,0,0"/>
                                         <TextBlock x:Name="lblLimpioAloj"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="95" VerticalAlignment="Top" Background="#DDDDDD">
-                                        <Image x:Name="imgAloj" Stretch="UniformToFill"/>
+                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="95" VerticalAlignment="Top" Background="{DynamicResource PanelBg}"
+                                            ToolTip="Foto del alojamiento seleccionado">
+                                        <Grid>
+                                            <Image x:Name="imgAloj" Stretch="UniformToFill"/>
+                                            <StackPanel x:Name="pnlSinImg" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock Text="🖼" FontSize="28" HorizontalAlignment="Center" FontFamily="Segoe UI Emoji" Foreground="{DynamicResource MutedBrush}"/>
+                                            <TextBlock Text="Sin imagen" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                                        </StackPanel>
+                                        </Grid>
                                     </Border>
                                 </Grid>
                                 <TextBlock Text="Notas (INTERNAS) del alojamiento:" Style="{StaticResource Lbl}"/>
                                 <TextBox x:Name="txtNotasAloj" Height="50" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-                                <Button Content="IR AL ALOJAMIENTO" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="IrAloj_Click"/>
+                                <Button Content="IR AL ALOJAMIENTO" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="IrAloj_Click" ToolTip="Abrir la ficha del alojamiento seleccionado"/>
                             </StackPanel>
                         </GroupBox>
 
                         <GroupBox Header="DETALLES DE LA RESERVA" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
                                 <TextBlock Text="Ocupantes:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                                <Button x:Name="btnOcupantes" HorizontalAlignment="Left" Padding="10,3" Click="btnOcupantes_Click"/>
+                                <Button x:Name="btnOcupantes" HorizontalAlignment="Left" Padding="10,3" Click="btnOcupantes_Click" ToolTip="Indicar cuántos adultos, niños y bebés se alojan"/>
                                 <Popup x:Name="popOcup" PlacementTarget="{Binding ElementName=btnOcupantes}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                     <Border Background="White" BorderBrush="Black" BorderThickness="2" Padding="10">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Adultos:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
-                                                <Button Content="−" Tag="A-" Width="26" Click="Ocup_Click"/>
+                                                <Button Content="−" Tag="A-" Width="26" Click="Ocup_Click" ToolTip="Quitar un adulto"/>
                                                 <TextBlock x:Name="lblAd" Width="28" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center"/>
-                                                <Button Content="+" Tag="A+" Width="26" Click="Ocup_Click"/>
+                                                <Button Content="+" Tag="A+" Width="26" Click="Ocup_Click" ToolTip="Añadir un adulto"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Niños:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
-                                                <Button Content="−" Tag="N-" Width="26" Click="Ocup_Click"/>
+                                                <Button Content="−" Tag="N-" Width="26" Click="Ocup_Click" ToolTip="Quitar un niño"/>
                                                 <TextBlock x:Name="lblNi" Width="28" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center"/>
-                                                <Button Content="+" Tag="N+" Width="26" Click="Ocup_Click"/>
+                                                <Button Content="+" Tag="N+" Width="26" Click="Ocup_Click" ToolTip="Añadir un niño"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Bebés:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
-                                                <Button Content="−" Tag="B-" Width="26" Click="Ocup_Click"/>
+                                                <Button Content="−" Tag="B-" Width="26" Click="Ocup_Click" ToolTip="Quitar un bebé"/>
                                                 <TextBlock x:Name="lblBe" Width="28" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center"/>
-                                                <Button Content="+" Tag="B+" Width="26" Click="Ocup_Click"/>
+                                                <Button Content="+" Tag="B+" Width="26" Click="Ocup_Click" ToolTip="Añadir un bebé"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -136,31 +158,35 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,4,0">
                                         <TextBlock Text="Fecha entrada:" Style="{StaticResource Lbl}"/>
-                                        <DatePicker x:Name="dpEntrada"/>
+                                        <DatePicker x:Name="dpEntrada" SelectedDateChanged="dpEntrada_Changed" ToolTip="Día de llegada del cliente"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="4,0,0,0">
                                         <TextBlock Text="Fecha salida:" Style="{StaticResource Lbl}"/>
-                                        <DatePicker x:Name="dpSalida"/>
+                                        <DatePicker x:Name="dpSalida" ToolTip="Día de salida (no puede ser anterior a la entrada)"/>
                                     </StackPanel>
                                 </Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <StackPanel Margin="0,0,16,0">
-                                        <TextBlock Text="Hora entrada (HH:mm):" Style="{StaticResource Lbl}"/>
-                                        <TextBox x:Name="txtHoraEntrada" Width="70" HorizontalAlignment="Left"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,4,0">
+                                        <TextBlock Text="Hora entrada:" Style="{StaticResource Lbl}"/>
+                                        <local:HoraPicker x:Name="hpEntrada" ToolTip="Hora de entrada"/>
                                     </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Text="Hora salida (HH:mm):" Style="{StaticResource Lbl}"/>
-                                        <TextBox x:Name="txtHoraSalida" Width="70" HorizontalAlignment="Left"/>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="Hora salida:" Style="{StaticResource Lbl}"/>
+                                        <local:HoraPicker x:Name="hpSalida" ToolTip="Hora de salida"/>
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                                 <TextBlock Text="Precio total (€):" Style="{StaticResource Lbl}"/>
-                                <TextBox x:Name="txtPrecio" Width="100" HorizontalAlignment="Left"/>
+                                <local:NumeroBox x:Name="nbPrecio" Width="130" HorizontalAlignment="Left" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Importe total de la estancia en euros"/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <RadioButton x:Name="rbConfirmada" Content="Confirmada" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked"/>
-                                    <RadioButton x:Name="rbPendiente" Content="Pendiente" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked"/>
-                                    <RadioButton x:Name="rbEliminada" Content="Eliminada" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked"/>
-                                    <RadioButton x:Name="rbCancelada" Content="Cancelada" GroupName="est" Checked="rbEstado_Checked"/>
+                                    <RadioButton x:Name="rbConfirmada" Content="Confirmada" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked" ToolTip="Reserva confirmada por el cliente"/>
+                                    <RadioButton x:Name="rbPendiente" Content="Pendiente" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked" ToolTip="Pendiente de confirmar con el cliente"/>
+                                    <RadioButton x:Name="rbEliminada" Content="Eliminada" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked" ToolTip="La reserva desaparecerá de la lista en 2 días"/>
+                                    <RadioButton x:Name="rbCancelada" Content="Cancelada" GroupName="est" Checked="rbEstado_Checked" ToolTip="Reserva cancelada por el cliente"/>
                                 </StackPanel>
                                 <TextBlock x:Name="lblRecordatorio" Foreground="#E53935" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
 

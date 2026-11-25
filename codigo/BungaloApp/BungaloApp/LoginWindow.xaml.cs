@@ -78,6 +78,7 @@ namespace BungaloApp
             txtPassword.Visibility = Visibility.Collapsed;
             txtPasswordVisible.Visibility = Visibility.Visible;
             txtPasswordVisible.Focus();
+            btnMostrarPassword.ToolTip = "Ocultar contraseña";
 
             mono.Espiar();
         }
@@ -88,6 +89,7 @@ namespace BungaloApp
             txtPasswordVisible.Visibility = Visibility.Collapsed;
             txtPassword.Visibility = Visibility.Visible;
             txtPassword.Focus();
+            btnMostrarPassword.ToolTip = "Mostrar contraseña";
 
             mono.Tapar();
         }
@@ -96,6 +98,13 @@ namespace BungaloApp
         {
             if (btnMostrarPassword.IsChecked == true)
                 txtPassword.Password = txtPasswordVisible.Text;
+        }
+
+        // --- CONTRASEÑA OLVIDADA ---
+
+        private void Olvidada_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            new RecuperarPasswordWindow(txtUsuario.Text) { Owner = this }.ShowDialog();
         }
 
         // --- LÓGICA DEL LOGIN ---
@@ -148,8 +157,8 @@ namespace BungaloApp
             }
             else
             {
-                lblErrorUsuario.Text = Loc.T("rawInvalidLogin");
-                lblErrorUsuario.Visibility = Visibility.Visible;
+                lblErrorPassword.Text = Loc.T("rawInvalidLogin");
+                lblErrorPassword.Visibility = Visibility.Visible;
                 txtUsuario.BorderBrush = Brushes.Red;
                 txtPassword.BorderBrush = Brushes.Red;
                 txtPasswordVisible.BorderBrush = Brushes.Red;
@@ -194,7 +203,7 @@ namespace BungaloApp
         public MonoAnimado()
         {
             Width = 220;
-            Height = 185;
+            Height = 165;
             ClipToBounds = true;
             IsHitTestVisible = false;
 
@@ -203,13 +212,13 @@ namespace BungaloApp
             Brush pelo = Pincel("#B98B5F"), piel = Pincel("#F2C6A0");
 
             // ---- Coco: cuerpo verde con sombreado, rayas y abertura rosa ----
-            const string cuenco = "M 52,84 C 48,140 78,178 110,178 C 142,178 172,140 168,84 Z";
+            const string cuenco = "M 52,84 C 48,126 78,156 110,156 C 142,156 172,126 168,84 Z";
             Children.Add(new Path { Data = Geometry.Parse(cuenco), Fill = verde });
-            Children.Add(new Path { Data = Geometry.Parse("M 168,92 C 168,140 142,176 110,176 C 90,176 74,168 64,154 C 88,168 128,160 150,128 C 160,114 166,104 168,92 Z"), Fill = verdeOsc });
+            Children.Add(new Path { Data = Geometry.Parse("M 168,92 C 168,126 142,154 110,154 C 90,154 74,148 64,138 C 88,150 128,144 150,120 C 160,108 166,100 168,92 Z"), Fill = verdeOsc });
             Children.Add(new Path { Data = Geometry.Parse(cuenco), Stroke = negro, StrokeThickness = 3.5, StrokeLineJoin = PenLineJoin.Round });
-            Children.Add(Trazar("M 72,98 C 68,108 68,120 72,130", 3));
-            Children.Add(Trazar("M 88,100 C 85,110 85,122 88,132", 3));
-            Children.Add(Trazar("M 140,100 C 142,116 148,132 156,148", 3));
+            Children.Add(Trazar("M 72,98 C 68,106 68,114 72,122", 3));
+            Children.Add(Trazar("M 88,100 C 85,108 85,116 88,124", 3));
+            Children.Add(Trazar("M 140,100 C 142,111 148,123 156,136", 3));
             Elipse(this, 110, 84, 58, 12, rosa, negro, 3.5);
 
             // ---- Zona donde se ve lo que sale del coco: por encima del borde delantero de la abertura ----

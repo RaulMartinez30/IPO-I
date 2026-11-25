@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -15,17 +16,23 @@ namespace BungaloApp
         private bool nuevo;
         private bool cargando;
 
-        public ActividadesView()
+        public ActividadesView(string seleccion = null)
         {
             InitializeComponent();
             Loc.Combo(cmbFiltroTipo);
             Loc.Combo(cmbMonitor);
+            Loc.Combo(cmbFiltroMonitor);
             Loaded += (s, e) => { AppSettings.IdiomaChanged -= OnIdioma; AppSettings.IdiomaChanged += OnIdioma; };
             Unloaded += (s, e) => AppSettings.IdiomaChanged -= OnIdioma;
 
             CargarUbicaciones();
+            CargarCupos();
             RecargarMonitores();
             RecargarTipos();
+
+            // Solo se puede escribir lo que tiene sentido en cada campo
+            Util.Filtrar(txtNombre, @"^[\p{L}\d ·\-]{0,40}$");
+            hpInicio.ValorCambiado += HpInicio_Changed;
 
             vista = CollectionViewSource.GetDefaultView(DataStore.Actividades);
             vista.SortDescriptions.Clear();
@@ -35,8 +42,20 @@ namespace BungaloApp
             dgAct.ItemsSource = vista;
             ActualizarTotal();
 
-            var primera = DataStore.Actividades.OrderBy(a => a.Fecha).ThenBy(a => a.Hora).FirstOrDefault();
-            if (primera != null) dgAct.SelectedItem = primera; else NuevoFormulario();
+            // Llegada desde un aviso: se filtran las actividades sin monitor
+            Actividad primera;
+            if (seleccion == "sinmonitor")
+            {
+                cmbFiltroMonitor.SelectedItem = "Sin asignar";
+                primera = DataStore.Actividades.Where(a => a.SinMonitor && a.Fecha >= DateTime.Today)
+                    .OrderBy(a => a.Fecha).ThenBy(a => a.Hora).FirstOrDefault();
+            }
+            else
+            {
+                primera = DataStore.Actividades.OrderBy(a => a.Fecha).ThenBy(a => a.Hora).FirstOrDefault();
+            }
+            if (primera != null) { dgAct.SelectedItem = primera; dgAct.ScrollIntoView(primera); }
+            else NuevoFormulario();
             Loc.ApplyVisualTree(this);
         }
 
@@ -52,21 +71,21 @@ namespace BungaloApp
             Loc.ApplyVisualTree(this);
         }
 
-        // Combo editable: se muestran los nombres traducidos y se guarda siempre el valor en español
+        // Lista cerrada (no se puede escribir texto libre): se muestran traducidos y se guarda el valor en español
         private void CargarUbicaciones()
         {
-            string es = Loc.ToEs(cmbUbicacion.Text);
+            int idx = cmbUbicacion.SelectedIndex;
             cmbUbicacion.ItemsSource = ubicaciones.Select(u => Loc.Translate(u)).ToList();
-            cmbUbicacion.Text = Loc.Translate(es);
+            cmbUbicacion.SelectedIndex = idx;
         }
 
         public void ActualizarHeaders()
         {
             if (dgAct.Columns.Count >= 5)
             {
-                dgAct.Columns[0].Header = Loc.T("hdDia");
-                dgAct.Columns[1].Header = Loc.T("hdHora");
-                dgAct.Columns[2].Header = Loc.T("hdActividad");
+                dgAct.Columns[0].Header = Loc.T("hdDia") + " / " + Loc.T("hdHora");
+                dgAct.Columns[1].Header = Loc.T("hdActividad");
+                dgAct.Columns[2].Header = Loc.T("hdMonitor");
                 dgAct.Columns[3].Header = Loc.T("hdPlazas");
                 dgAct.Columns[4].Header = Loc.T("hdEstado");
             }
@@ -75,8 +94,52 @@ namespace BungaloApp
         private void RecargarMonitores()
         {
             var l = DataStore.Empleados.Where(x => x.Estado == "Activo").Select(x => x.Nombre).ToList();
+            var filtro = new List<string>(l);
             l.Insert(0, "Sin asignar");
             cmbMonitor.ItemsSource = l;
+
+            // filtro por monitor: lista cerrada (Todos, Sin asignar y cada monitor)
+            filtro.Insert(0, "Sin asignar");
+            filtro.Insert(0, "Todos");
+            string sel = cmbFiltroMonitor.SelectedItem as string;
+            cmbFiltroMonitor.ItemsSource = filtro;
+            cmbFiltroMonitor.SelectedItem = (sel != null && filtro.Contains(sel)) ? sel : "Todos";
+        }
+
+        // ---------- Cupos: desplegables, así no se puede escribir un valor inválido ----------
+
+        private void CargarCupos()
+        {
+            cmbMin.ItemsSource = Enumerable.Range(0, 61).ToList();
+            cmbMax.ItemsSource = Enumerable.Range(1, 60).ToList();
+        }
+
+        private static void SeleccionarCupo(ComboBox c, int v)
+        {
+            var l = (List<int>)c.ItemsSource;
+            if (!l.Contains(v))
+            {
+                l.Add(v);
+                l.Sort();
+                c.ItemsSource = null;
+                c.ItemsSource = l;
+            }
+            c.SelectedItem = v;
+        }
+
+        // El mínimo nunca puede superar al máximo: si ocurre, el otro valor se ajusta solo
+        private void CupoMin_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (cargando || cmbMin.SelectedItem == null || cmbMax.SelectedItem == null) return;
+            int mi = (int)cmbMin.SelectedItem, ma = (int)cmbMax.SelectedItem;
+            if (mi > ma) { cargando = true; SeleccionarCupo(cmbMax, mi); cargando = false; }
+        }
+
+        private void CupoMax_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (cargando || cmbMin.SelectedItem == null || cmbMax.SelectedItem == null) return;
+            int mi = (int)cmbMin.SelectedItem, ma = (int)cmbMax.SelectedItem;
+            if (ma < mi) { cargando = true; SeleccionarCupo(cmbMin, ma); cargando = false; }
         }
 
         private void RecargarTipos()
@@ -94,10 +157,10 @@ namespace BungaloApp
             if (a == null) return false;
             DateTime? dia = dpFiltroDia.SelectedDate;
             string tipo = cmbFiltroTipo.SelectedItem as string ?? "Todos";
-            string mon = (txtFiltroMonitor.Text ?? "").Trim().ToLower();
+            string mon = cmbFiltroMonitor.SelectedItem as string ?? "Todos";
             return (dia == null || a.Fecha.Date == dia.Value.Date)
                 && (tipo == "Todos" || a.Nombre == tipo)
-                && (mon == "" || (a.Monitor ?? "").ToLower().Contains(mon));
+                && (mon == "Todos" || (mon == "Sin asignar" ? a.SinMonitor : a.Monitor == mon));
         }
 
         private void Filtro_Changed(object sender, EventArgs e)
@@ -109,7 +172,7 @@ namespace BungaloApp
         {
             dpFiltroDia.SelectedDate = null;
             cmbFiltroTipo.SelectedItem = "Todos";
-            txtFiltroMonitor.Text = "";
+            cmbFiltroMonitor.SelectedItem = "Todos";
         }
 
         private void ActualizarTotal() { lblTotal.Text = Loc.F("totActividades", DataStore.Actividades.Count); }
@@ -145,6 +208,7 @@ namespace BungaloApp
 
         private void Mostrar(Actividad a)
         {
+            Util.LimpiarErrores(this);
             cargando = true;
             actual = a;
             nuevo = !DataStore.Actividades.Contains(a);
@@ -152,52 +216,83 @@ namespace BungaloApp
             txtNombre.Text = a.Nombre;
             cmbMonitor.SelectedItem = a.SinMonitor ? "Sin asignar" : a.Monitor;
             dpDia.SelectedDate = a.Fecha;
-            txtInicio.Text = a.Hora; txtFin.Text = a.HoraFin;
+            hpInicio.Valor = a.Hora;
+            hpFin.Valor = a.HoraFin;
             chkAdultos.IsChecked = a.DestAdultos; chkNinos.IsChecked = a.DestNinos; chkBebes.IsChecked = a.DestBebes;
-            txtMin.Text = a.CupoMin.ToString(); txtMax.Text = a.CupoMax.ToString();
-            cmbUbicacion.Text = Loc.Translate(a.Ubicacion);
+            SeleccionarCupo(cmbMin, a.CupoMin); SeleccionarCupo(cmbMax, a.CupoMax);
+            cmbUbicacion.SelectedIndex = Array.IndexOf(ubicaciones, Loc.ToEs(a.Ubicacion ?? ""));
             MostrarInscritos();
-            txtPrecioHora.Text = a.PrecioHora.ToString("0.##", CultureInfo.CurrentCulture);
-            txtPrecioMes.Text = a.PrecioMes.ToString("0.##", CultureInfo.CurrentCulture);
+            nbPrecioHora.Valor = a.PrecioHora;
+            nbPrecioMes.Valor = a.PrecioMes;
             txtConsideraciones.Text = a.Consideraciones;
             txtMaterial.Text = a.Material;
             txtDescripcion.Text = a.Descripcion;
             cargando = false;
         }
 
+        // Al elegir la hora de inicio, la de fin se ajusta sola (1 h después) si quedaría antes o igual
+        private void HpInicio_Changed(object sender, EventArgs e)
+        {
+            if (cargando) return;
+            TimeSpan ini, fin;
+            if (hpInicio.Valor == null || !TimeSpan.TryParse(hpInicio.Valor, out ini)) return;
+            if (hpFin.Valor == null || !TimeSpan.TryParse(hpFin.Valor, out fin) || fin <= ini)
+            {
+                TimeSpan nuevoFin = ini + TimeSpan.FromHours(1);
+                if (nuevoFin.TotalHours >= 24) nuevoFin = new TimeSpan(23, 55, 0);
+                hpFin.Valor = nuevoFin.ToString(@"hh\:mm");
+            }
+        }
+
+        private bool Validar(out int min, out int max, out decimal ph, out decimal pm)
+        {
+            bool ok = true, primero = true;
+            Action<Control, string> err = (c, m) => { Util.MostrarError(c, m, primero); primero = false; ok = false; };
+            Util.LimpiarErrores(this);
+
+            if (txtNombre.Text.Trim() == "") err(txtNombre, Loc.T("vActNombre"));
+            if (dpDia.SelectedDate == null) err(dpDia, Loc.T("vActDia"));
+
+            TimeSpan ini = TimeSpan.Zero, fin = TimeSpan.Zero;
+            bool iniOk = hpInicio.Valor != null && TimeSpan.TryParse(hpInicio.Valor, out ini);
+            bool finOk = hpFin.Valor != null && TimeSpan.TryParse(hpFin.Valor, out fin);
+            if (!iniOk) err(hpInicio, Loc.T("vHoraElegir"));
+            if (!finOk) err(hpFin, Loc.T("vHoraElegir"));
+            else if (iniOk && fin <= ini) err(hpFin, Loc.T("vActFin"));
+
+            if (chkAdultos.IsChecked != true && chkNinos.IsChecked != true && chkBebes.IsChecked != true) err(chkAdultos, Loc.T("vActDest"));
+
+            bool minOk = cmbMin.SelectedItem != null;
+            bool maxOk = cmbMax.SelectedItem != null;
+            min = minOk ? (int)cmbMin.SelectedItem : 0;
+            max = maxOk ? (int)cmbMax.SelectedItem : 0;
+            if (!minOk) err(cmbMin, Loc.T("vActCupo"));
+            if (!maxOk) err(cmbMax, Loc.T("vActCupo"));
+            else if (minOk && min > max) err(cmbMax, Loc.T("vActCupo"));
+
+            ph = nbPrecioHora.Valor;
+            pm = nbPrecioMes.Valor;
+            if (cmbUbicacion.SelectedIndex < 0) err(cmbUbicacion, Loc.T("vActUbi"));
+
+            if (!ok) Util.Toast(this, Loc.T("revisaCampos"), true);
+            return ok;
+        }
+
         private void Guardar_Click(object sender, RoutedEventArgs e)
         {
-            TimeSpan ini, fin; int min, max; decimal ph, pm;
-            string msg = null;
-            NumberStyles ns = NumberStyles.Number;
-            CultureInfo ci = CultureInfo.CurrentCulture;
-
-            if (txtNombre.Text.Trim() == "") msg = Loc.T("vActNombre");
-            else if (dpDia.SelectedDate == null) msg = Loc.T("vActDia");
-            else if (!TimeSpan.TryParse(txtInicio.Text.Trim(), out ini) || !TimeSpan.TryParse(txtFin.Text.Trim(), out fin)) msg = Loc.T("vHoras");
-            else if (TimeSpan.Parse(txtFin.Text.Trim()) <= TimeSpan.Parse(txtInicio.Text.Trim())) msg = Loc.T("vActFin");
-            else if (chkAdultos.IsChecked != true && chkNinos.IsChecked != true && chkBebes.IsChecked != true) msg = Loc.T("vActDest");
-            else if (!int.TryParse(txtMin.Text, out min) || !int.TryParse(txtMax.Text, out max) || min < 0 || max < 1 || min > max) msg = Loc.T("vActCupo");
-            else if (!decimal.TryParse(txtPrecioHora.Text.Replace("€", "").Trim(), ns, ci, out ph) || ph < 0) msg = Loc.T("vPrecioHora");
-            else if (!decimal.TryParse(txtPrecioMes.Text.Replace("€", "").Trim(), ns, ci, out pm) || pm < 0) msg = Loc.T("vPrecioMes");
-            else if (cmbUbicacion.Text.Trim() == "") msg = Loc.T("vActUbi");
-
-            if (msg != null)
-            {
-                MessageBox.Show(msg, Loc.T("rawInvalidData"), MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            int min, max; decimal ph, pm;
+            if (!Validar(out min, out max, out ph, out pm)) return;
 
             var a = actual;
             a.Nombre = txtNombre.Text.Trim();
             a.Monitor = (string)cmbMonitor.SelectedItem ?? "Sin asignar";
             a.Fecha = dpDia.SelectedDate.Value;
-            a.Hora = txtInicio.Text.Trim(); a.HoraFin = txtFin.Text.Trim();
+            a.Hora = hpInicio.Valor; a.HoraFin = hpFin.Valor;
             a.DestAdultos = chkAdultos.IsChecked == true; a.DestNinos = chkNinos.IsChecked == true; a.DestBebes = chkBebes.IsChecked == true;
-            a.CupoMin = int.Parse(txtMin.Text); a.CupoMax = int.Parse(txtMax.Text);
-            a.Ubicacion = Loc.ToEs(cmbUbicacion.Text.Trim());
-            a.PrecioHora = decimal.Parse(txtPrecioHora.Text.Replace("€", "").Trim(), ns, ci);
-            a.PrecioMes = decimal.Parse(txtPrecioMes.Text.Replace("€", "").Trim(), ns, ci);
+            a.CupoMin = min; a.CupoMax = max;
+            a.Ubicacion = ubicaciones[cmbUbicacion.SelectedIndex];
+            a.PrecioHora = ph;
+            a.PrecioMes = pm;
             a.Consideraciones = txtConsideraciones.Text;
             a.Material = txtMaterial.Text;
             a.Descripcion = txtDescripcion.Text;
@@ -208,23 +303,26 @@ namespace BungaloApp
             RecargarTipos();
             ActualizarTotal();
             dgAct.SelectedItem = a;
-            MessageBox.Show(Loc.T("actGuardada"), "Bungalo APP", MessageBoxButton.OK, MessageBoxImage.Information);
+            Util.Toast(this, Loc.T("actGuardada"));
         }
 
         private void Eliminar_Click(object sender, RoutedEventArgs e)
         {
             if (nuevo) { NuevoFormulario(); return; }
+            // Acción destructiva: aquí sí se pide confirmación con un cuadro de diálogo
             if (MessageBox.Show(Loc.F("actElim", actual.Nombre), Loc.T("rawConfirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             DataStore.Actividades.Remove(actual);
             ActualizarTotal();
             RecargarTipos();
             dgAct.SelectedItem = null;
             NuevoFormulario();
+            Util.Toast(this, Loc.T("actEliminada"));
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)
         {
-            if (nuevo) NuevoFormulario(); else Mostrar(actual);
+            dgAct.SelectedItem = null;
+            NuevoFormulario();      // deja todos los campos limpios y sin errores marcados
         }
 
         private void dgAct_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)

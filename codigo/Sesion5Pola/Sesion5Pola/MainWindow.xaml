@@ -1,0 +1,86 @@
+﻿<Window x:Class="Sesion5Pola.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Sesion5Pola"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="650" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <TabControl x:Name="tcPestanas">
+            <TabItem Header="Ejemplo lista (ListBox)">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="217*"/>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="344*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ListBox x:Name="lstListaPeliculas" Grid.Column="0" SelectedIndex="0" Margin="5">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Margin" Value="2"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Foreground" Value="Blue"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="BorderBrush" Value="Blue"/>
+                                        <Setter Property="BorderThickness" Value="3"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Width="32" Height="37" Source="{Binding Caratula}"/>
+                                    <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" Text="{Binding Titulo}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" />
+
+                    <StackPanel x:Name="spDetallesPelicula" Grid.Column="2" Orientation="Vertical" Margin="10"
+                                DataContext="{Binding ElementName=lstListaPeliculas, Path=SelectedItem}">
+
+                        <TextBlock Text="{Binding Titulo}" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <Image Source="{Binding Caratula}" Height="150" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding Sinopsis}" TextWrapping="Wrap"/>
+                        <Label x:Name="lblTitulo" FontWeight="Bold" FontSize="20" Content="{Binding ElementName=lstListaPeliculas,Path=SelectedItem.Titulo}" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Ejemplo tabla (DataGrid)" Height="20" VerticalAlignment="Bottom">
+                <Grid>
+                    <DataGrid x:Name="dgPeliculas" AutoGenerateColumns="False" Margin="5" >
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Año" Binding="{Binding Anio}" />
+                            <DataGridTextColumn Header="Título" Binding="{Binding Titulo}" />
+                            <DataGridCheckBoxColumn Header="Visualizada" Binding="{Binding Visualizada}" />
+                            <DataGridTemplateColumn Header="Caratula">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Image Width="27" Height="32" Source="{Binding Caratula}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Alta en la videoteca">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <DatePicker SelectedDate="{Binding AltaEnVideoteca}" BorderBrush="Transparent" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

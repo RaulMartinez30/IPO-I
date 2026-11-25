@@ -27,6 +27,12 @@ namespace BungaloApp
             cmbFiltroEstado.SelectedIndex = 0;
             Loc.Combo(cmbFiltroEstado, true);
 
+            // Solo se puede escribir lo que tiene sentido en cada campo
+            Util.Filtrar(txtNombre, Util.PatNombre);
+            Util.Filtrar(txtApellidos, Util.PatNombre);
+            Util.Filtrar(txtTelefono, @"^\d{0,9}$");
+            Util.Filtrar(txtIdiomas, @"^[\p{L}/ ,]{0,40}$");
+
             vista = CollectionViewSource.GetDefaultView(DataStore.Empleados);
             vista.Filter = Filtrar;
             dgPersonal.ItemsSource = vista;
@@ -41,7 +47,7 @@ namespace BungaloApp
         {
             dgPersonal.Items.Refresh();
             ActualizarTotal();
-            if (actual != null) btnBaja.Content = actual.Estado == "Baja" ? Loc.T("btnAlta") : Loc.T("btnBaja");
+            ActualizarBtnBaja();
             Loc.ApplyVisualTree(this);
         }
 
@@ -81,8 +87,20 @@ namespace BungaloApp
             Mostrar(new Empleado { Id = id, Nombre = "", Apellidos = "", Telefono = "", Email = "", Idiomas = "ES", Especialidad = "", Estado = "Activo", Formacion = "" });
         }
 
+        // El botón alterna entre «DAR BAJA» y «DAR ALTA» y su ayuda cambia con él
+        private void ActualizarBtnBaja()
+        {
+            if (actual == null) return;
+            bool baja = actual.Estado == "Baja";
+            btnBaja.Content = baja ? Loc.T("btnAlta") : Loc.T("btnBaja");
+            btnBaja.ToolTip = Loc.Translate(baja
+                ? "Volver a dar de alta al empleado"
+                : "Dar de baja al empleado: sus actividades futuras quedarán sin monitor");
+        }
+
         private void Mostrar(Empleado emp)
         {
+            Util.LimpiarErrores(this);
             cargando = true;
             actual = emp;
             nuevo = !DataStore.Empleados.Contains(emp);
@@ -92,7 +110,7 @@ namespace BungaloApp
             txtTelefono.Text = emp.Telefono; txtEmail.Text = emp.Email;
             txtIdiomas.Text = emp.Idiomas; txtEspecialidad.Text = emp.Especialidad;
             txtFormacion.Text = emp.Formacion;
-            btnBaja.Content = emp.Estado == "Baja" ? Loc.T("btnAlta") : Loc.T("btnBaja");
+            ActualizarBtnBaja();
             MostrarFoto();
             cargando = false;
         }
@@ -126,15 +144,20 @@ namespace BungaloApp
 
         private void Guardar_Click(object sender, RoutedEventArgs e)
         {
-            string msg = null;
-            if (txtNombre.Text.Trim() == "" || txtApellidos.Text.Trim() == "") msg = Loc.T("vPersNombre");
-            else if (!Regex.IsMatch(txtTelefono.Text.Trim(), @"^\d{9}$")) msg = Loc.T("vTel");
-            else if (!Regex.IsMatch(txtEmail.Text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) msg = Loc.T("vEmail");
-            else if (txtIdiomas.Text.Trim() == "") msg = Loc.T("vIdiomas");
+            // Cada fallo se marca junto a su campo, sin ventanas emergentes
+            bool ok = true, primero = true;
+            Action<Control, string> err = (c, m) => { Util.MostrarError(c, m, primero); primero = false; ok = false; };
+            Util.LimpiarErrores(this);
 
-            if (msg != null)
+            if (txtNombre.Text.Trim() == "") err(txtNombre, Loc.T("vPersNombre"));
+            if (txtApellidos.Text.Trim() == "") err(txtApellidos, Loc.T("vPersNombre"));
+            if (!Regex.IsMatch(txtTelefono.Text.Trim(), @"^\d{9}$")) err(txtTelefono, Loc.T("vTel"));
+            if (!Regex.IsMatch(txtEmail.Text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) err(txtEmail, Loc.T("vEmail"));
+            if (txtIdiomas.Text.Trim() == "") err(txtIdiomas, Loc.T("vIdiomas"));
+
+            if (!ok)
             {
-                MessageBox.Show(msg, Loc.T("rawInvalidData"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                Util.Toast(this, Loc.T("revisaCampos"), true);
                 return;
             }
 
@@ -149,7 +172,7 @@ namespace BungaloApp
             dgPersonal.Items.Refresh();
             ActualizarTotal();
             dgPersonal.SelectedItem = emp;
-            MessageBox.Show(Loc.T("persGuardado"), "Bungalo APP", MessageBoxButton.OK, MessageBoxImage.Information);
+            Util.Toast(this, Loc.T("persGuardado"));
         }
 
         private void Baja_Click(object sender, RoutedEventArgs e)
@@ -168,12 +191,14 @@ namespace BungaloApp
             }
             vista.Refresh();
             dgPersonal.Items.Refresh();
-            btnBaja.Content = baja ? Loc.T("btnAlta") : Loc.T("btnBaja");
+            ActualizarBtnBaja();
+            Util.Toast(this, Loc.T(baja ? "persBajaOk" : "persAltaOk"));
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)
         {
-            if (nuevo) NuevoFormulario(); else Mostrar(actual);
+            dgPersonal.SelectedItem = null;
+            NuevoFormulario();      // deja todos los campos limpios y sin errores marcados
         }
     }
 }

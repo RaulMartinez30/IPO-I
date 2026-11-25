@@ -1,0 +1,21 @@
+<UserControl x:Class="BungaloApp.NumeroBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="26">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="tb" VerticalContentAlignment="Center" HorizontalContentAlignment="Right" Padding="0,0,4,0"
+                 LostFocus="Tb_LostFocus" PreviewKeyDown="Tb_PreviewKeyDown"/>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <RepeatButton Content="▲" FontSize="7" Padding="0" Focusable="False" Click="Mas_Click"/>
+            <RepeatButton Grid.Row="1" Content="▼" FontSize="7" Padding="0" Focusable="False" Click="Menos_Click"/>
+        </Grid>
+    </Grid>
+</UserControl>
