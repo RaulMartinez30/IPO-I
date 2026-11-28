@@ -66,12 +66,18 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="AppSettings.cs" />
+    <Compile Include="EstadoForm.xaml.cs">
+      <DependentUpon>EstadoForm.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Fantasma.cs" />
     <Compile Include="HoraPicker.xaml.cs">
       <DependentUpon>HoraPicker.xaml</DependentUpon>
     </Compile>
     <Compile Include="LoginWindow.xaml.cs">
       <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="RecortarFotoWindow.xaml.cs">
+      <DependentUpon>RecortarFotoWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="RecuperarPasswordWindow.xaml.cs">
       <DependentUpon>RecuperarPasswordWindow.xaml</DependentUpon>
@@ -79,6 +85,10 @@
     <Compile Include="SplashWindow.xaml.cs">
       <DependentUpon>SplashWindow.xaml</DependentUpon>
     </Compile>
+    <Page Include="EstadoForm.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="HoraPicker.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -99,6 +109,10 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="NumeroBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="RecortarFotoWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

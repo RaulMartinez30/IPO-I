@@ -1,10 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
@@ -12,11 +16,27 @@ namespace BungaloApp
 {
     public partial class PersonalView : UserControl
     {
+        private static readonly string[][] idiomasBase =
+        {
+            new[] { "ES", "Español" }, new[] { "EN", "Inglés" }, new[] { "FR", "Francés" }, new[] { "DE", "Alemán" },
+            new[] { "IT", "Italiano" }, new[] { "PT", "Portugués" }, new[] { "CA", "Catalán" }, new[] { "NL", "Neerlandés" }
+        };
+        private static readonly string[] especBase =
+            { "Senderismo", "BTT", "Escalada", "Yoga", "Meditación", "Cine infantil", "Juegos", "Aventura", "Natación", "Primeros auxilios" };
+        private static readonly string[] diasLetras = { "L", "M", "X", "J", "V", "S", "D" };
+        private static readonly string[] diasNombres = { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
+
         private ICollectionView vista;
         private Empleado actual;
         private bool nuevo;
         private bool cargando;
+        private bool sucio;
         private string fotoTmp;
+
+        private string idiomaPrincipal;                                          // código, p. ej. «ES»
+        private readonly List<string> idiomasSec = new List<string>();           // hasta 3
+        private readonly List<string> especialidades = new List<string>();       // hasta 2
+        private readonly List<ToggleButton> tgDias = new List<ToggleButton>();   // L M X J V S D
 
         public PersonalView()
         {
@@ -31,7 +51,18 @@ namespace BungaloApp
             Util.Filtrar(txtNombre, Util.PatNombre);
             Util.Filtrar(txtApellidos, Util.PatNombre);
             Util.Filtrar(txtTelefono, @"^\d{0,9}$");
-            Util.Filtrar(txtIdiomas, @"^[\p{L}/ ,]{0,40}$");
+
+            // Botones de los días de la semana (disponibilidad)
+            for (int i = 0; i < 7; i++)
+            {
+                var tg = new ToggleButton { Style = (Style)FindResource("DiaToggle"), Tag = diasLetras[i] };
+                tg.Checked += (s, e) => Util.QuitarError(tgDias[0]);
+                tg.Unchecked += (s, e) => Util.QuitarError(tgDias[0]);
+                pnlDias.Children.Add(tg);
+                tgDias.Add(tg);
+            }
+            ActualizarTextosDias();
+            CargarListaPrincipal();
 
             vista = CollectionViewSource.GetDefaultView(DataStore.Empleados);
             vista.Filter = Filtrar;
@@ -40,16 +71,37 @@ namespace BungaloApp
 
             var primero = DataStore.Empleados.FirstOrDefault();
             if (primero != null) dgPersonal.SelectedItem = primero; else NuevoFormulario();
+
+            Util.VigilarCambios(pnlForm, Sucio);      // marca el formulario como «modificado» cuando el usuario toca algo
             Loc.ApplyVisualTree(this);
         }
 
         private void OnIdioma(object sender, EventArgs e)
         {
+            bool previo = cargando;
+            cargando = true;        // los cambios de idioma no cuentan como cambios del usuario
             dgPersonal.Items.Refresh();
             ActualizarTotal();
             ActualizarBtnBaja();
+            ActualizarTextosDias();
+            CargarListaPrincipal();
+            ConstruirChipsIdiomas();
+            ConstruirChipsEspecialidades();
+            ActualizarEstadoForm();
             Loc.ApplyVisualTree(this);
+            cargando = previo;
         }
+
+        private void ActualizarTextosDias()
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                tgDias[i].Content = Loc.T("dia" + (i + 1));
+                tgDias[i].ToolTip = Loc.Translate(diasNombres[i]);
+            }
+        }
+
+        // ---------- Lista y filtros ----------
 
         private bool Filtrar(object o)
         {
@@ -84,10 +136,15 @@ namespace BungaloApp
         private void NuevoFormulario()
         {
             int id = DataStore.Empleados.Count == 0 ? 1001 : DataStore.Empleados.Max(x => x.Id) + 1;
-            Mostrar(new Empleado { Id = id, Nombre = "", Apellidos = "", Telefono = "", Email = "", Idiomas = "ES", Especialidad = "", Estado = "Activo", Formacion = "" });
+            Mostrar(new Empleado
+            {
+                Id = id, Nombre = "", Apellidos = "", Telefono = "", Email = "", Idiomas = "ES", Especialidad = "",
+                Estado = "Activo", Formacion = "", Disponibilidad = "LMXJV"
+            });
         }
 
-        // El botón alterna entre «DAR BAJA» y «DAR ALTA» y su ayuda cambia con él
+        // ---------- Formulario ----------
+
         private void ActualizarBtnBaja()
         {
             if (actual == null) return;
@@ -108,12 +165,160 @@ namespace BungaloApp
 
             txtNombre.Text = emp.Nombre; txtApellidos.Text = emp.Apellidos;
             txtTelefono.Text = emp.Telefono; txtEmail.Text = emp.Email;
-            txtIdiomas.Text = emp.Idiomas; txtEspecialidad.Text = emp.Especialidad;
             txtFormacion.Text = emp.Formacion;
+
+            // idiomas: el primero es el principal y el resto, secundarios (máx. 3)
+            idiomaPrincipal = null;
+            idiomasSec.Clear();
+            var ids = (emp.Idiomas ?? "").Split('/').Select(x => x.Trim().ToUpper()).Where(x => x != "").Distinct().ToList();
+            if (ids.Count > 0)
+            {
+                idiomaPrincipal = ids[0];
+                idiomasSec.AddRange(ids.Skip(1).Take(3));
+            }
+            cmbIdiomaPrincipal.SelectedValue = idiomaPrincipal;
+            ConstruirChipsIdiomas();
+
+            // especialidades (máx. 2)
+            especialidades.Clear();
+            foreach (string t in (emp.Especialidad ?? "").Split('/').Select(x => x.Trim()).Where(x => x != "").Take(2))
+                especialidades.Add(especBase.FirstOrDefault(b => b.Equals(t, StringComparison.OrdinalIgnoreCase)) ?? t);
+            ConstruirChipsEspecialidades();
+
+            string dis = emp.Disponibilidad ?? "";
+            foreach (var tg in tgDias) tg.IsChecked = dis.Contains((string)tg.Tag);
+
             ActualizarBtnBaja();
             MostrarFoto();
             cargando = false;
+
+            sucio = false;
+            ActualizarEstadoForm();
         }
+
+        // ---------- Estado del formulario: nuevo / modificando / guardado ----------
+
+        private void Sucio()
+        {
+            if (cargando || sucio) return;
+            sucio = true;
+            ActualizarEstadoForm();
+        }
+
+        private void ActualizarEstadoForm()
+        {
+            if (nuevo) estadoForm.Poner(Loc.T("frmNuevoEmp"), "#1A73E8");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
+            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
+        }
+
+        // ---------- Idiomas y especialidades: un principal + secundarios con «chips» ----------
+
+        private string TextoIdioma(string codigo)
+        {
+            var b = idiomasBase.FirstOrDefault(x => x[0] == codigo);
+            return b == null ? codigo : codigo + " · " + Loc.Translate(b[1]);
+        }
+
+        private void CargarListaPrincipal()
+        {
+            var l = idiomasBase.Select(x => new KeyValuePair<string, string>(x[0], x[0] + " · " + Loc.Translate(x[1]))).ToList();
+            bool previo = cargando;
+            cargando = true;
+            cmbIdiomaPrincipal.ItemsSource = l;
+            cmbIdiomaPrincipal.SelectedValue = idiomaPrincipal;
+            cargando = previo;
+        }
+
+        private void IdiomaPrincipal_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (cargando) return;
+            idiomaPrincipal = cmbIdiomaPrincipal.SelectedValue as string;
+            // el principal no puede repetirse entre los secundarios
+            if (idiomaPrincipal != null && idiomasSec.Remove(idiomaPrincipal)) ConstruirChipsIdiomas();
+        }
+
+        private Border CrearChip(string texto, Action alQuitar)
+        {
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            sp.Children.Add(new TextBlock { Text = texto, Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            var x = new TextBlock
+            {
+                Text = "✕", Foreground = Brushes.White, FontWeight = FontWeights.Bold, Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand, Background = Brushes.Transparent,
+                ToolTip = Loc.Translate("Quitar")
+            };
+            x.MouseLeftButtonUp += (s, e) => alQuitar();
+            sp.Children.Add(x);
+            return new Border
+            {
+                Child = sp, Background = new SolidColorBrush(Color.FromRgb(0x1A, 0x73, 0xE8)), CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(10, 3, 8, 3), Margin = new Thickness(0, 2, 6, 2)
+            };
+        }
+
+        private void ConstruirChipsIdiomas()
+        {
+            pnlIdiomasSec.Children.Clear();
+            foreach (string c in idiomasSec.ToList())
+            {
+                string codigo = c;
+                pnlIdiomasSec.Children.Add(CrearChip(TextoIdioma(codigo), () => { idiomasSec.Remove(codigo); ConstruirChipsIdiomas(); Sucio(); }));
+            }
+        }
+
+        private void ConstruirChipsEspecialidades()
+        {
+            pnlEspecialidades.Children.Clear();
+            foreach (string t in especialidades.ToList())
+            {
+                string esp = t;
+                pnlEspecialidades.Children.Add(CrearChip(Loc.Translate(esp), () => { especialidades.Remove(esp); ConstruirChipsEspecialidades(); Sucio(); }));
+            }
+        }
+
+        private void AddIdioma_Click(object sender, RoutedEventArgs e)
+        {
+            if (idiomaPrincipal == null) { Util.Toast(this, Loc.T("idiomaPrimero"), true); return; }
+            if (idiomasSec.Count >= 3) { Util.Toast(this, Loc.T("maxIdiomasSec"), true); return; }
+            var libres = idiomasBase.Where(x => x[0] != idiomaPrincipal && !idiomasSec.Contains(x[0])).ToList();
+            if (libres.Count == 0) { Util.Toast(this, Loc.T("sinOpciones"), true); return; }
+
+            var menu = new ContextMenu { PlacementTarget = btnAddIdioma, Placement = PlacementMode.Bottom };
+            foreach (var l in libres)
+            {
+                string codigo = l[0];
+                var mi = new MenuItem { Header = TextoIdioma(codigo) };
+                mi.Click += (o, ev) => { idiomasSec.Add(codigo); ConstruirChipsIdiomas(); Sucio(); };
+                menu.Items.Add(mi);
+            }
+            menu.IsOpen = true;
+        }
+
+        private void AddEsp_Click(object sender, RoutedEventArgs e)
+        {
+            if (especialidades.Count >= 2) { Util.Toast(this, Loc.T("maxEsp"), true); return; }
+            var libres = especBase.Where(x => !especialidades.Contains(x, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (libres.Count == 0) { Util.Toast(this, Loc.T("sinOpciones"), true); return; }
+
+            var menu = new ContextMenu { PlacementTarget = btnAddEsp, Placement = PlacementMode.Bottom };
+            foreach (string l in libres)
+            {
+                string esp = l;
+                var mi = new MenuItem { Header = Loc.Translate(esp) };
+                mi.Click += (o, ev) =>
+                {
+                    especialidades.Add(esp);
+                    ConstruirChipsEspecialidades();
+                    Util.QuitarError(btnAddEsp);
+                    Sucio();
+                };
+                menu.Items.Add(mi);
+            }
+            menu.IsOpen = true;
+        }
+
+        // ---------- Foto (con encuadre) ----------
 
         private void MostrarFoto()
         {
@@ -135,16 +340,19 @@ namespace BungaloApp
         private void Foto_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new OpenFileDialog { Filter = Loc.T("fotoFiltro"), Title = Loc.T("fotoTitulo") };
-            if (dlg.ShowDialog() == true)
-            {
-                fotoTmp = dlg.FileName;
-                MostrarFoto();
-            }
+            if (dlg.ShowDialog() != true) return;
+            // la foto se encuadra en un cuadrado antes de usarla
+            string ruta = RecortarFotoWindow.Recortar(Window.GetWindow(this), dlg.FileName, 1.0);
+            if (ruta == null) return;
+            fotoTmp = ruta;
+            MostrarFoto();
+            Sucio();
         }
 
-        private void Guardar_Click(object sender, RoutedEventArgs e)
+        // ---------- Guardar / baja / cancelar ----------
+
+        private bool Validar()
         {
-            // Cada fallo se marca junto a su campo, sin ventanas emergentes
             bool ok = true, primero = true;
             Action<Control, string> err = (c, m) => { Util.MostrarError(c, m, primero); primero = false; ok = false; };
             Util.LimpiarErrores(this);
@@ -153,25 +361,33 @@ namespace BungaloApp
             if (txtApellidos.Text.Trim() == "") err(txtApellidos, Loc.T("vPersNombre"));
             if (!Regex.IsMatch(txtTelefono.Text.Trim(), @"^\d{9}$")) err(txtTelefono, Loc.T("vTel"));
             if (!Regex.IsMatch(txtEmail.Text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) err(txtEmail, Loc.T("vEmail"));
-            if (txtIdiomas.Text.Trim() == "") err(txtIdiomas, Loc.T("vIdiomas"));
+            if (idiomaPrincipal == null) err(cmbIdiomaPrincipal, Loc.T("vIdiomaPrinc"));
+            if (especialidades.Count == 0) err(btnAddEsp, Loc.T("vEspecialidad"));
+            if (!tgDias.Any(t => t.IsChecked == true)) err(tgDias[0], Loc.T("vDispo"));
 
-            if (!ok)
-            {
-                Util.Toast(this, Loc.T("revisaCampos"), true);
-                return;
-            }
+            if (!ok) Util.Toast(this, Loc.T("revisaCampos"), true);
+            return ok;
+        }
+
+        private void Guardar_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Validar()) return;
 
             var emp = actual;
             emp.Nombre = txtNombre.Text.Trim(); emp.Apellidos = txtApellidos.Text.Trim();
             emp.Telefono = txtTelefono.Text.Trim(); emp.Email = txtEmail.Text.Trim();
-            emp.Idiomas = txtIdiomas.Text.Trim(); emp.Especialidad = txtEspecialidad.Text.Trim();
+            emp.Idiomas = string.Join(" / ", new[] { idiomaPrincipal }.Concat(idiomasSec));
+            emp.Especialidad = string.Join(" / ", especialidades);
+            emp.Disponibilidad = string.Concat(tgDias.Where(t => t.IsChecked == true).Select(t => (string)t.Tag));
             emp.Formacion = txtFormacion.Text; emp.FotoPath = fotoTmp;
 
-            if (nuevo) DataStore.Empleados.Add(emp);
+            if (nuevo) { DataStore.Empleados.Add(emp); nuevo = false; }
             vista.Refresh();
             dgPersonal.Items.Refresh();
             ActualizarTotal();
             dgPersonal.SelectedItem = emp;
+            sucio = false;
+            ActualizarEstadoForm();
             Util.Toast(this, Loc.T("persGuardado"));
         }
 
@@ -192,7 +408,7 @@ namespace BungaloApp
             vista.Refresh();
             dgPersonal.Items.Refresh();
             ActualizarBtnBaja();
-            Util.Toast(this, Loc.T(baja ? "persBajaOk" : "persAltaOk"));
+            Util.Toast(this, Loc.T(baja ? "persBajaOk" : "persAltaOk"), baja);     // rojo al dar de baja
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)

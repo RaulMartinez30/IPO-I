@@ -15,6 +15,8 @@ namespace BungaloApp
         private Actividad actual;
         private bool nuevo;
         private bool cargando;
+        private bool sucio;
+        private int ia, inn, ib;      // inscritos en edición: adultos, niños y bebés
 
         public ActividadesView(string seleccion = null)
         {
@@ -56,6 +58,9 @@ namespace BungaloApp
             }
             if (primera != null) { dgAct.SelectedItem = primera; dgAct.ScrollIntoView(primera); }
             else NuevoFormulario();
+
+            PonerFantasmas();
+            Util.VigilarCambios(pnlForm, Sucio);      // marca el formulario como «modificado» cuando el usuario toca algo
             Loc.ApplyVisualTree(this);
         }
 
@@ -63,12 +68,41 @@ namespace BungaloApp
 
         private void OnIdioma(object sender, EventArgs e)
         {
+            bool previo = cargando;
+            cargando = true;        // los cambios de idioma no cuentan como cambios del usuario
             dgAct.Items.Refresh();
             ActualizarHeaders();
             ActualizarTotal();
             MostrarInscritos();
             CargarUbicaciones();
+            PonerFantasmas();
+            ActualizarEstadoForm();
             Loc.ApplyVisualTree(this);
+            cargando = previo;
+        }
+
+        // Texto «fantasma» en los campos opcionales (en lugar de un «N/A» escrito)
+        private void PonerFantasmas()
+        {
+            Fantasma.SetTexto(txtConsideraciones, Loc.T("phConsid"));
+            Fantasma.SetTexto(txtMaterial, Loc.T("phMaterial"));
+            Fantasma.SetTexto(txtDescripcion, Loc.T("phDescr"));
+        }
+
+        // ---------- Estado del formulario: nueva / modificando / guardada ----------
+
+        private void Sucio()
+        {
+            if (cargando || sucio) return;
+            sucio = true;
+            ActualizarEstadoForm();
+        }
+
+        private void ActualizarEstadoForm()
+        {
+            if (nuevo) estadoForm.Poner(Loc.T("frmNuevaAct"), "#1A73E8");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
+            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
         }
 
         // Lista cerrada (no se puede escribir texto libre): se muestran traducidos y se guarda el valor en español
@@ -140,6 +174,7 @@ namespace BungaloApp
             if (cargando || cmbMin.SelectedItem == null || cmbMax.SelectedItem == null) return;
             int mi = (int)cmbMin.SelectedItem, ma = (int)cmbMax.SelectedItem;
             if (ma < mi) { cargando = true; SeleccionarCupo(cmbMin, ma); cargando = false; }
+            MostrarInscritos();
         }
 
         private void RecargarTipos()
@@ -179,8 +214,39 @@ namespace BungaloApp
 
         private void MostrarInscritos()
         {
-            if (actual != null)
-                lblInscritos.Text = Loc.F("inscritos", actual.Inscritos, actual.InscAdultos, actual.InscNinos, actual.InscBebes);
+            int total = ia + inn + ib;
+            lblInscritos.Text = Loc.F("inscritos", total, ia, inn, ib);
+            lblIA.Text = ia.ToString(); lblIN.Text = inn.ToString(); lblIB.Text = ib.ToString();
+            int cupo = cmbMax.SelectedItem != null ? (int)cmbMax.SelectedItem : 0;
+            lblPlazasLibres.Text = Loc.F("plazasLibres", Math.Max(0, cupo - total));
+        }
+
+        // ---------- Inscritos: añadir y quitar asistentes ----------
+
+        private void btnInscritos_Click(object sender, RoutedEventArgs e) { popInsc.IsOpen = true; }
+
+        private void Insc_Click(object sender, RoutedEventArgs e)
+        {
+            string tag = (string)((Button)sender).Tag;       // IA/IN/IB = adultos/niños/bebés, + o -
+            int d = tag.EndsWith("+") ? 1 : -1;
+            int nia = ia, nin = inn, nib = ib;
+            if (tag.StartsWith("IA")) nia = Math.Max(0, ia + d);
+            else if (tag.StartsWith("IN")) nin = Math.Max(0, inn + d);
+            else nib = Math.Max(0, ib + d);
+
+            if (d > 0)
+            {
+                bool permitido = (tag.StartsWith("IA") && chkAdultos.IsChecked == true)
+                              || (tag.StartsWith("IN") && chkNinos.IsChecked == true)
+                              || (tag.StartsWith("IB") && chkBebes.IsChecked == true);
+                if (!permitido) { Util.Toast(this, Loc.T("inscDest"), true); return; }
+
+                int cupo = cmbMax.SelectedItem != null ? (int)cmbMax.SelectedItem : 0;
+                if (nia + nin + nib > cupo) { Util.Toast(this, Loc.F("inscMax", cupo), true); return; }
+            }
+            ia = nia; inn = nin; ib = nib;
+            MostrarInscritos();
+            Sucio();
         }
 
         private void dgAct_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -202,7 +268,7 @@ namespace BungaloApp
             {
                 Fecha = DateTime.Today, Hora = "10:00", HoraFin = "11:00", Nombre = "", Monitor = "Sin asignar",
                 CupoMin = 1, CupoMax = 10, Ubicacion = "", DestAdultos = true, DestNinos = true, DestBebes = false,
-                PrecioHora = 0, PrecioMes = 0, Consideraciones = "N/A", Material = "", Descripcion = ""
+                PrecioHora = 0, PrecioMes = 0, Consideraciones = "", Material = "", Descripcion = ""
             });
         }
 
@@ -221,6 +287,7 @@ namespace BungaloApp
             chkAdultos.IsChecked = a.DestAdultos; chkNinos.IsChecked = a.DestNinos; chkBebes.IsChecked = a.DestBebes;
             SeleccionarCupo(cmbMin, a.CupoMin); SeleccionarCupo(cmbMax, a.CupoMax);
             cmbUbicacion.SelectedIndex = Array.IndexOf(ubicaciones, Loc.ToEs(a.Ubicacion ?? ""));
+            ia = a.InscAdultos; inn = a.InscNinos; ib = a.InscBebes;
             MostrarInscritos();
             nbPrecioHora.Valor = a.PrecioHora;
             nbPrecioMes.Valor = a.PrecioMes;
@@ -228,6 +295,9 @@ namespace BungaloApp
             txtMaterial.Text = a.Material;
             txtDescripcion.Text = a.Descripcion;
             cargando = false;
+
+            sucio = false;
+            ActualizarEstadoForm();
         }
 
         // Al elegir la hora de inicio, la de fin se ajusta sola (1 h después) si quedaría antes o igual
@@ -269,6 +339,7 @@ namespace BungaloApp
             if (!minOk) err(cmbMin, Loc.T("vActCupo"));
             if (!maxOk) err(cmbMax, Loc.T("vActCupo"));
             else if (minOk && min > max) err(cmbMax, Loc.T("vActCupo"));
+            if (maxOk && ia + inn + ib > max) err(cmbMax, Loc.F("vInscCupo", ia + inn + ib));
 
             ph = nbPrecioHora.Valor;
             pm = nbPrecioMes.Valor;
@@ -296,13 +367,17 @@ namespace BungaloApp
             a.Consideraciones = txtConsideraciones.Text;
             a.Material = txtMaterial.Text;
             a.Descripcion = txtDescripcion.Text;
+            a.InscAdultos = ia; a.InscNinos = inn; a.InscBebes = ib;
+            a.Inscritos = ia + inn + ib;
 
-            if (nuevo) DataStore.Actividades.Add(a);
+            if (nuevo) { DataStore.Actividades.Add(a); nuevo = false; }
             vista.Refresh();
             dgAct.Items.Refresh();
             RecargarTipos();
             ActualizarTotal();
             dgAct.SelectedItem = a;
+            sucio = false;
+            ActualizarEstadoForm();
             Util.Toast(this, Loc.T("actGuardada"));
         }
 
@@ -316,7 +391,7 @@ namespace BungaloApp
             RecargarTipos();
             dgAct.SelectedItem = null;
             NuevoFormulario();
-            Util.Toast(this, Loc.T("actEliminada"));
+            Util.Toast(this, Loc.T("actEliminada"), true);      // rojo: es un borrado
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)

@@ -29,7 +29,7 @@
                 </WrapPanel>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <TextBlock x:Name="lblTotal" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="Nueva Actividad  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nueva_Click"/>
+                    <Button Content="AÑADIR NUEVA ACTIVIDAD  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nueva_Click"/>
                 </DockPanel>
                 <DataGrid x:Name="dgAct" SelectionChanged="dgAct_SelectionChanged" MouseDoubleClick="dgAct_MouseDoubleClick">
                     <DataGrid.Columns>
@@ -53,13 +53,14 @@
         <Border Grid.Column="1" Style="{StaticResource Card}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DE LA ACTIVIDAD" Style="{StaticResource H2}"/>
+                <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="Guardar" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
                     <Button Content="Eliminar" Style="{StaticResource BtnRojo}" Click="Eliminar_Click" ToolTip="Eliminar esta actividad (se pedirá confirmación)"/>
                     <Button Content="Cancelar" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,6,0">
+                    <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -112,7 +113,36 @@
                                 <TextBlock Text="UBICACIÓN:" Style="{StaticResource Lbl}"/>
                                 <ComboBox x:Name="cmbUbicacion" ToolTip="Zona del camping donde se realiza la actividad"/>
                                 <TextBlock Text="NÚMERO DE INSCRITOS:" Style="{StaticResource Lbl}"/>
-                                <TextBlock x:Name="lblInscritos"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="lblInscritos" VerticalAlignment="Center"/>
+                                    <Button x:Name="btnInscritos" Content="👥 Gestionar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="12,3,0,3"
+                                            Click="btnInscritos_Click" ToolTip="Añadir o quitar asistentes inscritos"/>
+                                </StackPanel>
+                                <Popup x:Name="popInsc" PlacementTarget="{Binding ElementName=btnInscritos}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                    <Border Background="White" BorderBrush="Black" BorderThickness="2" Padding="10">
+                                        <StackPanel>
+                                            <TextBlock x:Name="lblPlazasLibres" Foreground="Black" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                    <TextBlock Text="Adultos:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
+                                                    <Button Content="−" Tag="IA-" Width="26" Click="Insc_Click" ToolTip="Quitar un adulto"/>
+                                                    <TextBlock x:Name="lblIA" Width="30" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center" Text="0"/>
+                                                    <Button Content="+" Tag="IA+" Width="26" Click="Insc_Click" ToolTip="Añadir un adulto"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                    <TextBlock Text="Niños:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
+                                                    <Button Content="−" Tag="IN-" Width="26" Click="Insc_Click" ToolTip="Quitar un niño"/>
+                                                    <TextBlock x:Name="lblIN" Width="30" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center" Text="0"/>
+                                                    <Button Content="+" Tag="IN+" Width="26" Click="Insc_Click" ToolTip="Añadir un niño"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                    <TextBlock Text="Bebés:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
+                                                    <Button Content="−" Tag="IB-" Width="26" Click="Insc_Click" ToolTip="Quitar un bebé"/>
+                                                    <TextBlock x:Name="lblIB" Width="30" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center" Text="0"/>
+                                                    <Button Content="+" Tag="IB+" Width="26" Click="Insc_Click" ToolTip="Añadir un bebé"/>
+                                                </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </Popup>
                             </StackPanel>
                         </GroupBox>
 

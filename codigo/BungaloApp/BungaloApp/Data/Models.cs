@@ -25,6 +25,9 @@ namespace BungaloApp
         public string Solicitudes { get; set; }
 
         public string IdCliente { get { return Id + " - " + Cliente; } }
+        public int Noches { get { return Math.Max(1, (FechaSalida.Date - FechaEntrada.Date).Days); } }
+        public string PrecioTotalTxt { get { return Precio.ToString("0.##") + " €"; } }
+        public string PrecioNocheTxt { get { return (Precio / Noches).ToString("0.##") + " €"; } }
         public string FechaEntradaTxt { get { return FechaEntrada.ToString("dd/MM/yy"); } }
         public string Aviso { get { return Estado == "Eliminada" ? Loc.Translate("(Desaparece en 2 días)") : ""; } }
         public string EstadoLoc { get { return Loc.Translate(Estado); } }
@@ -38,7 +41,21 @@ namespace BungaloApp
         public bool Limpio { get; set; }
         public int CapacidadMax { get; set; }
         public int PersonasAlojadas { get; set; }
-        public decimal PrecioNoche { get; set; }
+        // Tarifa por noche según la temporada (el enunciado pide tarifas distintas en temporada baja, media y alta)
+        public decimal PrecioBaja { get; set; }
+        public decimal PrecioMedia { get; set; }
+        public decimal PrecioAlta { get; set; }
+        public decimal PrecioNoche { get { return PrecioBaja; } set { PrecioBaja = value; } }   // compatibilidad: tarifa base
+
+        public decimal PrecioPara(string temporada)
+        {
+            switch (temporada)
+            {
+                case "Alta": return PrecioAlta;
+                case "Media": return PrecioMedia;
+                default: return PrecioBaja;
+            }
+        }
         public int Tamano { get; set; }
         public string Temporada { get; set; }       // Alta, Media, Baja
         public string Ubicacion { get; set; }
@@ -145,6 +162,7 @@ namespace BungaloApp
         public string Estado { get; set; }          // Activo / Baja
         public string Formacion { get; set; }
         public string FotoPath { get; set; }        // ruta de archivo opcional
+        public string Disponibilidad { get; set; } = "LMXJVSD";   // días disponibles: L M X J V S D
 
         public string NombreCompleto { get { return Nombre + " " + Apellidos; } }
         public string Contacto { get { return Telefono + "\n" + Email; } }

@@ -20,7 +20,7 @@ namespace BungaloApp
             {
                 var w = s as Window;
                 if (w == null) return;
-                if (w.Icon == null) w.Icon = Util.Img("mono_idle.png");
+                if (w.Icon == null) w.Icon = Util.IconoApp();
                 Util.TituloOscuro(w, AppSettings.Oscuro);
             }));
 

@@ -22,13 +22,15 @@
                 </Grid>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <TextBlock x:Name="lblTotal" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="AÑADIR NUEVO CLIENTE" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click" ToolTip="Crear una nueva reserva"/>
+                    <Button Content="AÑADIR NUEVO CLIENTE  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click" ToolTip="Crear una nueva reserva"/>
                 </DockPanel>
                 <DataGrid x:Name="dgReservas" SelectionChanged="dgReservas_SelectionChanged">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="Auto"/>
                         <DataGridTextColumn Header="CLIENTE" Binding="{Binding Cliente}" Width="*"/>
                         <DataGridTextColumn Header="ALOJ." Binding="{Binding Alojamiento}" Width="Auto"/>
+                        <DataGridTextColumn Header="PRECIO/NOCHE" Binding="{Binding PrecioNocheTxt}" Width="Auto"/>
+                        <DataGridTextColumn Header="TOTAL" Binding="{Binding PrecioTotalTxt}" Width="Auto"/>
                         <DataGridTemplateColumn Header="ESTADO" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -48,6 +50,7 @@
         <Border Grid.Column="1" Style="{StaticResource Card}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="NUEVA / DETALLES DE RESERVA" Style="{StaticResource H2}"/>
+                <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
                     <Button Content="ELIMINAR" Style="{StaticResource BtnRojo}" ToolTip="Eliminar esta reserva (se pedirá confirmación)" Click="Eliminar_Click"/>
@@ -55,7 +58,7 @@
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,6,0">
+                    <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
 
                         <GroupBox Header="👤 CLIENTE" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
@@ -80,7 +83,7 @@
                                 <TextBox x:Name="txtEmail"/>
                                 <WrapPanel Margin="0,10,0,0">
                                     <CheckBox x:Name="chkVehiculo" Content="Vehículo" VerticalAlignment="Center" Checked="chkVehiculo_Changed" Unchecked="chkVehiculo_Changed"/>
-                                    <CheckBox x:Name="chkMascota" Content="Mascota" Margin="24,0,0,0" VerticalAlignment="Center" ToolTip="El cliente viaja con mascota"/>
+                                    <CheckBox x:Name="chkMascota" Content="Mascota" Margin="24,0,0,0" VerticalAlignment="Center" ToolTip="El cliente viaja con mascota" ToolTipService.ShowOnDisabled="True"/>
                                 </WrapPanel>
                                 <!-- La matrícula solo aparece si se marca «Vehículo» -->
                                 <StackPanel x:Name="pnlMatricula" Visibility="Collapsed">
@@ -95,7 +98,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="220"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="Alojamiento:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
@@ -105,7 +108,7 @@
                                         <TextBlock x:Name="lblEstadoAloj" Margin="0,8,0,0"/>
                                         <TextBlock x:Name="lblLimpioAloj"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="95" VerticalAlignment="Top" Background="{DynamicResource PanelBg}"
+                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="150" Margin="10,0,0,0" VerticalAlignment="Top" Background="{DynamicResource PanelBg}"
                                             ToolTip="Foto del alojamiento seleccionado">
                                         <Grid>
                                             <Image x:Name="imgAloj" Stretch="UniformToFill"/>
@@ -129,6 +132,7 @@
                                 <Popup x:Name="popOcup" PlacementTarget="{Binding ElementName=btnOcupantes}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                     <Border Background="White" BorderBrush="Black" BorderThickness="2" Padding="10">
                                         <StackPanel>
+                                            <TextBlock x:Name="lblCapOcup" Foreground="Black" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6" TextWrapping="Wrap" MaxWidth="230"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Adultos:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
                                                 <Button Content="−" Tag="A-" Width="26" Click="Ocup_Click" ToolTip="Quitar un adulto"/>
@@ -162,7 +166,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="4,0,0,0">
                                         <TextBlock Text="Fecha salida:" Style="{StaticResource Lbl}"/>
-                                        <DatePicker x:Name="dpSalida" ToolTip="Día de salida (no puede ser anterior a la entrada)"/>
+                                        <DatePicker x:Name="dpSalida" SelectedDateChanged="dpSalida_Changed" ToolTip="Día de salida (no puede ser anterior a la entrada)"/>
                                     </StackPanel>
                                 </Grid>
                                 <Grid>
@@ -180,7 +184,18 @@
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Text="Precio total (€):" Style="{StaticResource Lbl}"/>
-                                <local:NumeroBox x:Name="nbPrecio" Width="130" HorizontalAlignment="Left" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Importe total de la estancia en euros"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <local:NumeroBox x:Name="nbPrecio" Width="130" VerticalAlignment="Top" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Importe total de la estancia en euros"/>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock x:Name="lblPrecioRec" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+                                        <TextBlock x:Name="lnkUsarPrecio" Text="↙ Usar este precio" Foreground="#1A73E8" FontSize="11" FontWeight="Bold" Cursor="Hand" Margin="0,2,0,0"
+                                                   HorizontalAlignment="Left" MouseLeftButtonUp="UsarPrecio_Click" ToolTip="Poner el precio recomendado en el campo Precio total"/>
+                                    </StackPanel>
+                                </Grid>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                     <RadioButton x:Name="rbConfirmada" Content="Confirmada" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked" ToolTip="Reserva confirmada por el cliente"/>

@@ -138,3 +138,7 @@ C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\
 C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\HoraPicker.g.cs
 C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\NumeroBox.baml
 C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\NumeroBox.g.cs
+C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\EstadoForm.baml
+C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\RecortarFotoWindow.baml
+C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\EstadoForm.g.cs
+C:\Users\raulm\OneDrive\Documentos\Ingenieria Informatica\3\Primer Cuatri\IPO I\LAB\pruieba\BungaloApp\BungaloApp\obj\Debug\RecortarFotoWindow.g.cs

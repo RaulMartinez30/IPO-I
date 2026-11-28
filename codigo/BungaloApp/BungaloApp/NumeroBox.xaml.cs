@@ -21,6 +21,9 @@ namespace BungaloApp
 
         private decimal valor;
 
+        /// <summary>La caja de texto interior (sobre ella se marca el borde rojo cuando hay error).</summary>
+        public Control ControlInterno { get { return tb; } }
+
         public NumeroBox()
         {
             Minimo = 0; Maximo = 100000; Paso = 1; Decimales = 2;

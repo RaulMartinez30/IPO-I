@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -31,13 +32,14 @@ namespace BungaloApp
             Loaded += (s, e) => AppSettings.Aplicar();
 
             // Cierre de sesión automático por inactividad
-            PreviewMouseMove += (s, e) => ultimaActividad = DateTime.Now;
+            // Cualquier ratón o teclado en CUALQUIER ventana de la app (también Configuración) cuenta como actividad
+            InputManager.Current.PreProcessInput += ActividadGlobal;
             PreviewKeyDown += MainWindow_PreviewKeyDown;
             timer.Interval = TimeSpan.FromSeconds(20);
             timer.Tick += Timer_Tick;
             toastTimer.Tick += ToastTimer_Tick;
             timer.Start();
-            Closed += (s, e) => timer.Stop();
+            Closed += (s, e) => { timer.Stop(); toastTimer.Stop(); InputManager.Current.PreProcessInput -= ActividadGlobal; };
         }
 
         // ---------- Textos y navegación ----------
@@ -253,13 +255,28 @@ namespace BungaloApp
             Close();
         }
 
+        private void ActividadGlobal(object sender, PreProcessInputEventArgs e)
+        {
+            InputEventArgs i = e.StagingItem.Input;
+            if (i is MouseEventArgs || i is KeyboardEventArgs) ultimaActividad = DateTime.Now;
+        }
+
+        // Cierra las ventanas hijas (Configuración, mapa...), vuelve al login y lo avisa sin bloquear con un cuadro de diálogo
+        private void CerrarPorInactividad()
+        {
+            foreach (Window w in OwnedWindows.Cast<Window>().ToList()) w.Close();
+            var login = new LoginWindow();
+            login.Show();
+            login.MostrarAviso(Loc.T("msgInactividad"));
+            Close();
+        }
+
         private void Timer_Tick(object sender, EventArgs e)
         {
             if ((DateTime.Now - ultimaActividad).TotalMinutes >= AppSettings.CierreSesionMin)
             {
                 timer.Stop();
-                MessageBox.Show(Loc.T("msgInactividad"), "Bungalo APP", MessageBoxButton.OK, MessageBoxImage.Information);
-                VolverALogin();
+                CerrarPorInactividad();
             }
         }
     }

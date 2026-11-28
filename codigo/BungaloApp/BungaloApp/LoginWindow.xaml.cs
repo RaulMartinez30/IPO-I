@@ -100,6 +100,17 @@ namespace BungaloApp
                 txtPassword.Password = txtPasswordVisible.Text;
         }
 
+        /// <summary>Muestra un aviso informativo no bloqueante en la pantalla de login.</summary>
+        public void MostrarAviso(string texto)
+        {
+            lblAviso.Text = "ℹ  " + texto;
+            bdAviso.Visibility = Visibility.Visible;
+            Util.Fade(bdAviso, 0, 1, 300);
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+            t.Tick += (s, e) => { t.Stop(); bdAviso.Visibility = Visibility.Collapsed; };
+            t.Start();
+        }
+
         // --- CONTRASEÑA OLVIDADA ---
 
         private void Olvidada_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)

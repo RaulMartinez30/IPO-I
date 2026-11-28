@@ -18,6 +18,8 @@ namespace BungaloApp
         private bool nuevo;
         private bool cargando;
         private int ad = 2, ni = 0, be = 0;
+        private bool sucio;
+        private decimal precioRec;
 
         public ReservasView(string seleccion = null)
         {
@@ -42,6 +44,7 @@ namespace BungaloApp
             Util.Filtrar(txtMatricula, @"^[A-Za-z0-9 \-]{0,10}$");
 
             NuevoFormulario();
+            Util.VigilarCambios(pnlForm, Sucio);      // marca el formulario como «modificado» cuando el usuario toca algo
 
             // Llegada desde un aviso: se aplica el filtro y se selecciona la primera reserva
             if (seleccion != null && seleccion.StartsWith("filtro:"))
@@ -60,6 +63,8 @@ namespace BungaloApp
 
         private void OnIdioma(object sender, EventArgs e)
         {
+            bool previo = cargando;
+            cargando = true;        // los cambios de idioma no cuentan como cambios del usuario
             dgReservas.Items.Refresh();
             ActualizarHeaders();
             ActualizarTotal();
@@ -72,18 +77,21 @@ namespace BungaloApp
                 lblLimpioAloj.Text = Loc.T("limpio") + ": " + Loc.T(a.Limpio ? "rawClean" : "rawDirty");
             }
             ActualizarRecordatorio();
+            ActualizarPrecioRec();
+            ActualizarEstadoForm();
             Loc.ApplyVisualTree(this);
+            cargando = previo;
         }
 
         public void ActualizarHeaders()
         {
             if (dgReservas.Columns.Count >= 6)
             {
-                dgReservas.Columns[0].Header = Loc.T("hdIdCliente");
-                dgReservas.Columns[1].Header = Loc.T("hdNombre");
-                dgReservas.Columns[2].Header = Loc.T("hdApellido");
-                dgReservas.Columns[3].Header = Loc.T("hdFechaEntrada");
-                dgReservas.Columns[4].Header = Loc.T("hdAlojamiento");
+                dgReservas.Columns[0].Header = "ID";
+                dgReservas.Columns[1].Header = Loc.Translate("CLIENTE");
+                dgReservas.Columns[2].Header = Loc.T("hdAlojamiento");
+                dgReservas.Columns[3].Header = Loc.T("hdPrecioNoche");
+                dgReservas.Columns[4].Header = Loc.T("hdPrecioTotal");
                 dgReservas.Columns[5].Header = Loc.T("hdEstado");
             }
         }
@@ -174,6 +182,56 @@ namespace BungaloApp
             if (r.FechaSalida >= r.FechaEntrada) dpSalida.DisplayDateStart = r.FechaEntrada;
             ActualizarInfoAloj();
             ActualizarRecordatorio();
+            ActualizarPrecioRec();
+            sucio = false;
+            ActualizarEstadoForm();
+        }
+
+        // ---------- Estado del formulario: nueva / modificando / guardada ----------
+
+        private void Sucio()
+        {
+            if (cargando || sucio) return;
+            sucio = true;
+            ActualizarEstadoForm();
+        }
+
+        private void ActualizarEstadoForm()
+        {
+            if (nuevo) estadoForm.Poner(Loc.T("frmNuevaReserva"), "#1A73E8");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
+            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
+        }
+
+        // ---------- Precio recomendado según alojamiento, fechas y temporada ----------
+
+        private void ActualizarPrecioRec()
+        {
+            var a = AlojSeleccionado();
+            if (a == null || dpEntrada.SelectedDate == null || dpSalida.SelectedDate == null
+                || dpSalida.SelectedDate.Value <= dpEntrada.SelectedDate.Value)
+            {
+                precioRec = 0;
+                lblPrecioRec.Text = Loc.T("precioSinAloj");
+                lnkUsarPrecio.Visibility = Visibility.Collapsed;
+                return;
+            }
+            int noches; string temps;
+            precioRec = Util.PrecioEstancia(a, dpEntrada.SelectedDate.Value, dpSalida.SelectedDate.Value, out noches, out temps);
+            string temporadas = string.Join("/", temps.Split('/').Select(t => Loc.Translate(t)));
+            lblPrecioRec.Text = Loc.F("precioRec", precioRec.ToString("0.##"), Loc.F("precioDet", noches, temporadas));
+            lnkUsarPrecio.Visibility = Visibility.Visible;
+        }
+
+        private void UsarPrecio_Click(object sender, MouseButtonEventArgs e)
+        {
+            nbPrecio.Valor = precioRec;
+        }
+
+        private void dpSalida_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (cargando) return;
+            ActualizarPrecioRec();
         }
 
         // La fecha de salida nunca puede ser anterior a la de entrada: el calendario no deja elegirla
@@ -186,12 +244,38 @@ namespace BungaloApp
             if (dpSalida.SelectedDate == null || dpSalida.SelectedDate.Value < ent) dpSalida.SelectedDate = ent.AddDays(1);
             dpSalida.DisplayDateStart = ent;
             cargando = false;
+            ActualizarPrecioRec();
         }
 
         private void ActualizarOcupantes()
         {
             lblAd.Text = ad.ToString(); lblNi.Text = ni.ToString(); lblBe.Text = be.ToString();
             btnOcupantes.Content = Loc.F("ocupantes", ad, ni, be);
+            var a = AlojSeleccionado();
+            lblCapOcup.Text = a != null ? Loc.F("capMaxAloj", a.CapacidadMax) : Loc.T("capSinAloj");
+        }
+
+        // Máximo de personas: el del alojamiento elegido (sin alojamiento, un tope general)
+        private int CapacidadMax()
+        {
+            var a = AlojSeleccionado();
+            return a != null ? a.CapacidadMax : 20;
+        }
+
+        // Si se cambia a un alojamiento más pequeño, se reducen los ocupantes hasta que quepan
+        private void AjustarOcupantes()
+        {
+            int cap = CapacidadMax();
+            bool cambio = false;
+            while (ad + ni + be > cap)
+            {
+                if (be > 0) be--;
+                else if (ni > 0) ni--;
+                else if (ad > 1) ad--;
+                else break;
+                cambio = true;
+            }
+            if (cambio) Util.Toast(this, Loc.F("ocupAjustados", cap), true);
         }
 
         private void btnOcupantes_Click(object sender, RoutedEventArgs e) { popOcup.IsOpen = true; }
@@ -200,10 +284,19 @@ namespace BungaloApp
         {
             string tag = (string)((Button)sender).Tag;
             int d = tag.EndsWith("+") ? 1 : -1;
-            if (tag.StartsWith("A")) ad = Math.Max(1, Math.Min(20, ad + d));
-            else if (tag.StartsWith("N")) ni = Math.Max(0, Math.Min(20, ni + d));
-            else be = Math.Max(0, Math.Min(10, be + d));
+            int nad = ad, nni = ni, nbe = be;
+            if (tag.StartsWith("A")) nad = Math.Max(1, Math.Min(20, ad + d));
+            else if (tag.StartsWith("N")) nni = Math.Max(0, Math.Min(20, ni + d));
+            else nbe = Math.Max(0, Math.Min(10, be + d));
+
+            if (d > 0 && nad + nni + nbe > CapacidadMax())
+            {
+                Util.Toast(this, Loc.F("vOcupMax", CapacidadMax()), true);
+                return;
+            }
+            ad = nad; ni = nni; be = nbe;
             ActualizarOcupantes();
+            Sucio();
         }
 
         private void chkVehiculo_Changed(object sender, RoutedEventArgs e)
@@ -223,13 +316,23 @@ namespace BungaloApp
         private void cmbAloj_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (cargando) return;
+            AjustarOcupantes();
+            ActualizarOcupantes();
             ActualizarInfoAloj();
+            ActualizarPrecioRec();
         }
 
         private void ActualizarInfoAloj()
         {
             var a = AlojSeleccionado();
             CargarEquipamiento(a);
+
+            // Si el alojamiento no admite mascotas, la casilla se desactiva
+            bool admite = a == null || a.Mascotas;
+            chkMascota.IsEnabled = admite;
+            if (!admite) chkMascota.IsChecked = false;
+            chkMascota.ToolTip = Loc.Translate(admite ? "El cliente viaja con mascota" : "Este alojamiento no admite mascotas");
+
             if (a == null)
             {
                 lblEstadoAloj.Text = ""; lblLimpioAloj.Text = ""; txtNotasAloj.Text = "";
@@ -320,7 +423,13 @@ namespace BungaloApp
             if (!Regex.IsMatch(txtTelefono.Text.Trim(), @"^\d{9}$")) err(txtTelefono, Loc.T("vTel"));
             if (!Regex.IsMatch(txtEmail.Text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) err(txtEmail, Loc.T("vEmail"));
             if (chkVehiculo.IsChecked == true && txtMatricula.Text.Trim() == "") err(txtMatricula, Loc.T("vMatricula"));
-            if (AlojSeleccionado() == null) err(cmbAloj, Loc.T("vAloj"));
+            var aloj = AlojSeleccionado();
+            if (aloj == null) err(cmbAloj, Loc.T("vAloj"));
+            else
+            {
+                if (ad + ni + be > aloj.CapacidadMax) err(btnOcupantes, Loc.F("vOcupMax", aloj.CapacidadMax));
+                if (chkMascota.IsChecked == true && !aloj.Mascotas) err(chkMascota, Loc.T("vMascotaNo"));
+            }
             if (dpEntrada.SelectedDate == null) err(dpEntrada, Loc.T("vFechas"));
             if (dpSalida.SelectedDate == null) err(dpSalida, Loc.T("vFechas"));
             else if (dpEntrada.SelectedDate != null && dpSalida.SelectedDate.Value < dpEntrada.SelectedDate.Value) err(dpSalida, Loc.T("vFechaOrden"));
@@ -358,11 +467,13 @@ namespace BungaloApp
             var a = AlojSeleccionado();
             if (a != null) a.Notas = txtNotasAloj.Text;
 
-            if (nuevo) DataStore.Reservas.Add(r);
+            if (nuevo) { DataStore.Reservas.Add(r); nuevo = false; }
             vista.Refresh();
             dgReservas.Items.Refresh();
             ActualizarTotal();
             dgReservas.SelectedItem = r;
+            sucio = false;
+            ActualizarEstadoForm();
             Util.Toast(this, Loc.T("resGuardada"));
         }
 
@@ -376,7 +487,7 @@ namespace BungaloApp
             ActualizarTotal();
             dgReservas.SelectedItem = null;
             NuevoFormulario();
-            Util.Toast(this, Loc.T("resEliminada"));
+            Util.Toast(this, Loc.T("resEliminada"), true);      // rojo: es un borrado
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)

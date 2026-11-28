@@ -30,6 +30,10 @@ namespace BungaloApp
             Alojamientos.Add(A("P207", "Parcela", "En limpieza", false, 6, 0, 50, 20, "Parcela cerca de la zona de restauración."));
             Alojamientos[1].Ubicacion = "Parcela ubicada cerca de la restauración";
 
+            // Fotos de ejemplo (cada alojamiento tiene la suya; algunos se dejan sin foto a propósito)
+            foreach (int i in new[] { 0, 3, 7 }) Alojamientos[i].Fotos.Add("pack://application:,,,/Images/bungalow.jpg");
+            foreach (int i in new[] { 1, 5 }) Alojamientos[i].Fotos.Add("pack://application:,,,/Images/parcela.jpg");
+
             // ---- Coordenadas de ejemplo (zona de Lagunas de Ruidera, Ciudad Real) ----
             // Cambia lat0/lng0 por la ubicación real del camping; dx/dy son metros respecto a ese punto.
             double lat0 = 38.9660, lng0 = -2.8700;
@@ -48,11 +52,15 @@ namespace BungaloApp
             Empleados.Add(new Empleado { Id = 1004, Nombre = "Ana", Apellidos = "Moral", Telefono = "699887766", Email = "ana.m@esi.com", Idiomas = "ES / EN", Especialidad = "Cine Infantil / Juegos", Estado = "Activo", Formacion = "Monitor de ocio y tiempo libre." });
             Empleados.Add(new Empleado { Id = 1005, Nombre = "David", Apellidos = "Martínez", Telefono = "611223344", Email = "david.m@esi.com", Idiomas = "ES / FR", Especialidad = "Ruta BTT / Aventura", Estado = "Baja", Formacion = "Guía de BTT." });
 
+            Empleados[1].Disponibilidad = "LMXJVS";
+            Empleados[2].Disponibilidad = "MXJVSD";
+            Empleados[3].Disponibilidad = "LMXJV";
+
             // ---- Actividades ----
             Actividades.Add(Act(hoy, "10:00", "12:00", "Senderismo", "Laura", 15, 20, 3, "Zona Norte - Lago", "Mochila, Agua, Zapatillas"));
             Actividades.Add(Act(hoy, "12:30", "14:00", "Escalada", "Pedro", 20, 20, 3, "Pistas deportivas", "Arnés, Casco, Zapatillas de escalada"));
             Actividades.Add(Act(hoy, "16:30", "17:30", "Yoga", "Carlos", 8, 15, 3, "Sala Multiusos", "Esterilla, Agua"));
-            Actividades.Add(Act(hoy, "18:00", "19:30", "Cine Infantil", "Sin asignar", 12, 30, 5, "Sala Multiusos", "Ninguno"));
+            Actividades.Add(Act(hoy, "18:00", "19:30", "Cine Infantil", "Sin asignar", 12, 30, 5, "Sala Multiusos", ""));
             Actividades.Add(Act(hoy.AddDays(1), "09:00", "12:00", "Ruta BTT", "Carlos", 2, 10, 4, "Zona Sur", "Bici, Casco, Agua"));
 
             // ---- Reservas ----
@@ -71,7 +79,7 @@ namespace BungaloApp
             return new Alojamiento
             {
                 Nombre = n, Tipo = t, Estado = estado, Limpio = limpio, CapacidadMax = cap, PersonasAlojadas = pers,
-                PrecioNoche = precio, Tamano = m2, Descripcion = desc, Temporada = "Baja", Ubicacion = "", Notas = "",
+                PrecioBaja = precio, PrecioMedia = Math.Round(precio * 1.25m), PrecioAlta = Math.Round(precio * 1.6m), Tamano = m2, Descripcion = desc, Temporada = "Baja", Ubicacion = "", Notas = "",
                 Wifi = true, Aire = t != "Parcela", Lavadora = t == "Bungalow", Tv = t != "Parcela", Mascotas = t != "Cabaña"
             };
         }
@@ -83,7 +91,7 @@ namespace BungaloApp
                 Fecha = f, Hora = h, HoraFin = hf, Nombre = n, Monitor = m, Inscritos = insc, CupoMax = max, CupoMin = min,
                 InscAdultos = insc, InscNinos = 0, InscBebes = 0,
                 Ubicacion = ubi, DestAdultos = true, DestNinos = true, DestBebes = false, PrecioHora = 30, PrecioMes = 120,
-                Consideraciones = "N/A", Material = material, Descripcion = "Descripción de la actividad " + n + "."
+                Consideraciones = "", Material = material, Descripcion = "Descripción de la actividad " + n + "."
             };
         }
 
@@ -112,7 +120,7 @@ namespace BungaloApp
                 Texto = "⚠ " + string.Format(Loc.T("avLimpieza"), limp),
                 Ayuda = "Ir a los alojamientos pendientes de limpieza",
                 Destino = "alojamientos",
-                Seleccion = aloLimpieza != null ? aloLimpieza.Nombre : null
+                Seleccion = "estado:Esp. Limpieza"
             });
             if (chk > 0) l.Add(new Aviso
             {

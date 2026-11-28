@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 
 namespace BungaloApp
@@ -71,14 +72,23 @@ namespace BungaloApp
             int ocupados = DataStore.Alojamientos.Count(a => a.Estado == "Ocupado");
             int ocup = total == 0 ? 0 : (int)Math.Round(100.0 * ocupados / total);
 
-            kpiEntradas.Text = "[ " + Loc.T("entradas") + " ]: " + DataStore.Reservas.Count(r => r.FechaEntrada.Date == DateTime.Today && r.Estado != "Eliminada" && r.Estado != "Cancelada");
-            kpiLibres.Text = "[ " + Loc.T("parcelas") + " ]: " + libres;
-            kpiOcupacion.Text = "[ " + Loc.T("ocupacion") + " ]: " + ocup + "%";
-            kpiPersonal.Text = "[ " + Loc.T("activo") + " ]: " + DataStore.Empleados.Count(x => x.Estado == "Activo");
+            SetKpi(kpiEntradas, Loc.T("entradas"), DataStore.Reservas.Count(r => r.FechaEntrada.Date == DateTime.Today && r.Estado != "Eliminada" && r.Estado != "Cancelada").ToString());
+            SetKpi(kpiLibres, Loc.T("parcelas"), libres.ToString());
+            SetKpi(kpiOcupacion, Loc.T("ocupacion"), ocup + "%");
+            SetKpi(kpiPersonal, Loc.T("activo"), DataStore.Empleados.Count(x => x.Estado == "Activo").ToString());
 
             dgReservas.ItemsSource = DataStore.Reservas.OrderByDescending(r => r.FechaEntrada).Take(6).ToList();
             dgActividades.ItemsSource = DataStore.Actividades
                 .Where(a => a.Fecha >= DateTime.Today).OrderBy(a => a.Fecha).ThenBy(a => a.Hora).Take(6).ToList();
+        }
+
+        // Etiqueta pequeña arriba y cifra grande debajo: nunca se corta, aunque el texto sea largo
+        private static void SetKpi(TextBlock tb, string etiqueta, string valor)
+        {
+            tb.Inlines.Clear();
+            tb.Inlines.Add(new Run(etiqueta) { FontSize = 12, FontWeight = FontWeights.SemiBold });
+            tb.Inlines.Add(new LineBreak());
+            tb.Inlines.Add(new Run(valor) { FontSize = 28, FontWeight = FontWeights.ExtraBold });
         }
 
         private void btnGraficas_Click(object sender, RoutedEventArgs e)

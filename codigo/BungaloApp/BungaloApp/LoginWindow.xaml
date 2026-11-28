@@ -5,20 +5,6 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
 	<Window.Resources>
-		<!-- Icono ⓘ: Background Transparent hace que TODA el área del icono dispare el tooltip -->
-		<Style x:Key="InfoIcon" TargetType="TextBlock">
-			<Setter Property="Text" Value="ⓘ"/>
-			<Setter Property="FontSize" Value="20"/>
-			<Setter Property="VerticalAlignment" Value="Center"/>
-			<Setter Property="Margin" Value="10,0,0,0"/>
-			<Setter Property="Padding" Value="2"/>
-			<Setter Property="Background" Value="Transparent"/>
-			<Setter Property="Foreground" Value="#5A6B7B"/>
-			<Setter Property="Cursor" Value="Help"/>
-			<Setter Property="ToolTipService.InitialShowDelay" Value="100"/>
-			<Setter Property="ToolTipService.ShowDuration" Value="10000"/>
-		</Style>
-
 		<!-- Campos de texto con esquinas redondeadas (el borde lo cambia el código: negro / rojo) -->
 		<Style TargetType="TextBox">
 			<Setter Property="Height" Value="42"/>
@@ -107,15 +93,8 @@
 
 				<!-- USUARIO -->
 				<TextBlock Text="USUARIO" FontWeight="Bold" FontSize="12" Foreground="#1E1E1E" Margin="0,0,0,4"/>
-				<Grid>
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*"/>
-						<ColumnDefinition Width="Auto"/>
-					</Grid.ColumnDefinitions>
-					<TextBox x:Name="txtUsuario" GotFocus="txtUsuario_GotFocus" LostFocus="Input_LostFocus" KeyDown="Input_KeyDown"
-					         ToolTip="Escribe tu nombre de usuario y pulsa Enter para entrar"/>
-					<TextBlock Grid.Column="1" Style="{StaticResource InfoIcon}" ToolTip="Introduce tu nombre de usuario para acceder"/>
-				</Grid>
+				<TextBox x:Name="txtUsuario" GotFocus="txtUsuario_GotFocus" LostFocus="Input_LostFocus" KeyDown="Input_KeyDown"
+				         ToolTip="Escribe tu nombre de usuario y pulsa Enter para entrar"/>
 				<TextBlock x:Name="lblErrorUsuario" Text="MENSAJE DE ERROR" Foreground="#D32F2F" FontSize="11" Visibility="Collapsed" Margin="2,4,0,0"/>
 
 				<!-- PASSWORD -->
@@ -135,24 +114,16 @@
 						</TextBlock.Style>
 					</TextBlock>
 				</Grid>
+				<!-- El ojo va DENTRO del campo, así la contraseña mide lo mismo que el usuario -->
 				<Grid>
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*"/>
-						<ColumnDefinition Width="Auto"/>
-						<ColumnDefinition Width="Auto"/>
-					</Grid.ColumnDefinitions>
-
-					<PasswordBox x:Name="txtPassword" GotFocus="txtPassword_GotFocus" LostFocus="Input_LostFocus" KeyDown="Input_KeyDown"
+					<PasswordBox x:Name="txtPassword" Padding="10,0,46,0" GotFocus="txtPassword_GotFocus" LostFocus="Input_LostFocus" KeyDown="Input_KeyDown"
 					             ToolTip="Escribe tu contraseña y pulsa Enter para entrar"/>
-					<TextBox x:Name="txtPasswordVisible" GotFocus="txtPasswordVisible_GotFocus" LostFocus="Input_LostFocus"
+					<TextBox x:Name="txtPasswordVisible" Padding="10,0,46,0" GotFocus="txtPasswordVisible_GotFocus" LostFocus="Input_LostFocus"
 					         TextChanged="txtPasswordVisible_TextChanged" KeyDown="Input_KeyDown" Visibility="Collapsed"
 					         ToolTip="Contraseña visible: asegúrate de que nadie mira tu pantalla"/>
-
-					<ToggleButton x:Name="btnMostrarPassword" Grid.Column="1" Margin="6,0,0,0" Width="38" Height="38" Content="👁️" FontSize="16" Cursor="Hand"
-					              Checked="btnMostrarPassword_Checked" Unchecked="btnMostrarPassword_Unchecked"
-					              Background="Transparent" BorderThickness="0" ToolTip="Mostrar contraseña"/>
-
-					<TextBlock Grid.Column="2" Style="{StaticResource InfoIcon}" ToolTip="Introduce tu contraseña de acceso"/>
+					<ToggleButton x:Name="btnMostrarPassword" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Width="34" Height="34"
+					              Content="👁️" FontSize="16" Cursor="Hand" Background="Transparent" BorderThickness="0"
+					              Checked="btnMostrarPassword_Checked" Unchecked="btnMostrarPassword_Unchecked" ToolTip="Mostrar contraseña"/>
 				</Grid>
 				<TextBlock x:Name="lblErrorPassword" Text="MENSAJE DE ERROR" Foreground="#D32F2F" FontSize="11" Visibility="Collapsed" Margin="2,4,0,0"/>
 
@@ -165,6 +136,12 @@
 					</Button.Effect>
 				</Button>
 			</StackPanel>
+
+			<!-- Aviso informativo (p. ej. «Sesión cerrada por inactividad») -->
+			<Border x:Name="bdAviso" VerticalAlignment="Bottom" Margin="30,0,30,26" Padding="14,10" CornerRadius="6"
+			        Background="#E8F1FE" BorderBrush="#1A73E8" BorderThickness="1" Visibility="Collapsed">
+				<TextBlock x:Name="lblAviso" TextWrapping="Wrap" Foreground="#12355B" FontWeight="SemiBold"/>
+			</Border>
 		</Grid>
 	</Grid>
 </Window>

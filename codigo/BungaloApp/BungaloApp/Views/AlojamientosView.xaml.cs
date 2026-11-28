@@ -19,11 +19,11 @@ namespace BungaloApp
         private Alojamiento actual;
         private bool nuevo;
         private bool cargando;
+        private bool sucio;
         private string estadoTmp = "Disponible";
         private bool limpioTmp = true;
         private double latTmp, lngTmp;      // coordenadas en edición (0,0 = sin ubicar)
-        private List<string> fotosTmp = new List<string>();   // galería en edición (se confirma al guardar)
-        private int fotoIdx;
+        private string fotoTmp;             // foto del alojamiento en edición (una sola por alojamiento)
 
         public AlojamientosView(string seleccion = null)
         {
@@ -31,26 +31,45 @@ namespace BungaloApp
 
             cmbFiltroTipo.ItemsSource = new[] { "Todos", "Bungalow", "Cabaña", "Parcela" };
             cmbFiltroTipo.SelectedIndex = 0;
+            var estadosFiltro = new List<string> { "Todos" };
+            estadosFiltro.AddRange(Estados);
+            cmbFiltroEstado.ItemsSource = estadosFiltro;
+            cmbFiltroEstado.SelectedIndex = 0;
             cmbTipo.ItemsSource = new[] { "Bungalow", "Cabaña", "Parcela" };
-            cmbTemporada.ItemsSource = new[] { "Alta", "Media", "Baja" };
             Loc.Combo(cmbFiltroTipo);
+            Loc.Combo(cmbFiltroEstado);
             Loc.Combo(cmbTipo);
-            Loc.Combo(cmbTemporada);
 
-            // Campos numéricos: solo dejan escribir cifras
             Util.Filtrar(txtNombre, @"^[\p{L}\d \-]{0,20}$");
-            Util.Filtrar(txtCap, Util.PatEntero(3));
-            Util.Filtrar(txtPers, Util.PatEntero(3));
-            Util.Filtrar(txtM2, Util.PatEntero(4));
+
+            // Las personas alojadas nunca pueden superar la capacidad máxima
+            nbCap.ValorCambiado += (s, e) =>
+            {
+                nbPers.Maximo = nbCap.Valor;
+                nbPers.Valor = nbPers.Valor;
+            };
 
             vista = CollectionViewSource.GetDefaultView(DataStore.Alojamientos);
             vista.Filter = Filtrar;
             dgAloj.ItemsSource = vista;
             ActualizarTotales();
 
-            var sel = DataStore.Alojamientos.FirstOrDefault(a => a.Nombre == seleccion) ?? DataStore.Alojamientos.FirstOrDefault();
-            if (sel != null) dgAloj.SelectedItem = sel;
+            // Llegada desde un aviso: se filtra por estado y se selecciona el primero
+            Alojamiento sel;
+            if (seleccion != null && seleccion.StartsWith("estado:"))
+            {
+                string estado = seleccion.Substring(7);
+                cmbFiltroEstado.SelectedItem = estado;
+                sel = DataStore.Alojamientos.FirstOrDefault(a => a.Estado == estado);
+            }
+            else
+            {
+                sel = DataStore.Alojamientos.FirstOrDefault(a => a.Nombre == seleccion) ?? DataStore.Alojamientos.FirstOrDefault();
+            }
+            if (sel != null) { dgAloj.SelectedItem = sel; dgAloj.ScrollIntoView(sel); }
             else NuevoFormulario();
+
+            Util.VigilarCambios(pnlForm, Sucio);      // marca el formulario como «modificado» cuando el usuario toca algo
 
             Loaded += (s, e) => { AppSettings.IdiomaChanged -= OnIdioma; AppSettings.IdiomaChanged += OnIdioma; };
             Unloaded += (s, e) => AppSettings.IdiomaChanged -= OnIdioma;
@@ -61,12 +80,16 @@ namespace BungaloApp
 
         private void ActualizarIdioma()
         {
+            bool previo = cargando;
+            cargando = true;        // los cambios de idioma no cuentan como cambios del usuario
             dgAloj.Items.Refresh();
             ActualizarHeaders();
             ActualizarTotales();
             ActualizarEstadoUI();
             ActualizarCoords();
+            ActualizarEstadoForm();
             Loc.ApplyVisualTree(this);
+            cargando = previo;
         }
 
         public void ActualizarHeaders()
@@ -82,8 +105,10 @@ namespace BungaloApp
         private bool Filtrar(object o)
         {
             var a = o as Alojamiento;
+            if (a == null) return false;
             string t = cmbFiltroTipo.SelectedItem as string ?? "Todos";
-            return a != null && (t == "Todos" || a.Tipo == t);
+            string est = cmbFiltroEstado.SelectedItem as string ?? "Todos";
+            return (t == "Todos" || a.Tipo == t) && (est == "Todos" || a.Estado == est);
         }
 
         private void Filtro_Changed(object sender, SelectionChangedEventArgs e)
@@ -115,7 +140,7 @@ namespace BungaloApp
             Mostrar(new Alojamiento
             {
                 Nombre = "", Tipo = "Bungalow", Estado = "Disponible", Limpio = true, CapacidadMax = 4, PersonasAlojadas = 0,
-                PrecioNoche = 50, Tamano = 20, Temporada = "Baja", Ubicacion = "", Descripcion = "", Notas = "", Wifi = true
+                PrecioBaja = 50, PrecioMedia = 65, PrecioAlta = 80, Tamano = 20, Temporada = "Baja", Ubicacion = "", Descripcion = "", Notas = "", Wifi = true
             });
         }
 
@@ -129,16 +154,17 @@ namespace BungaloApp
             limpioTmp = a.Limpio;
             latTmp = a.Lat;
             lngTmp = a.Lng;
-            fotosTmp = new List<string>(a.Fotos ?? new List<string>());
-            fotoIdx = 0;
+            fotoTmp = (a.Fotos != null && a.Fotos.Count > 0) ? a.Fotos[0] : null;
 
             txtNombre.Text = a.Nombre;
             cmbTipo.SelectedItem = a.Tipo;
-            txtCap.Text = a.CapacidadMax.ToString();
-            txtPers.Text = a.PersonasAlojadas.ToString();
-            nbPrecio.Valor = a.PrecioNoche;
-            txtM2.Text = a.Tamano.ToString();
-            cmbTemporada.SelectedItem = a.Temporada;
+            nbCap.Valor = a.CapacidadMax;
+            nbPers.Maximo = nbCap.Valor;
+            nbPers.Valor = a.PersonasAlojadas;
+            nbPrecioBaja.Valor = a.PrecioBaja;
+            nbPrecioMedia.Valor = a.PrecioMedia;
+            nbPrecioAlta.Valor = a.PrecioAlta;
+            nbM2.Valor = a.Tamano;
             chkWifi.IsChecked = a.Wifi; chkAire.IsChecked = a.Aire; chkLav.IsChecked = a.Lavadora;
             chkTv.IsChecked = a.Tv; chkMasc.IsChecked = a.Mascotas;
             txtUbicacion.Text = a.Ubicacion;
@@ -147,6 +173,25 @@ namespace BungaloApp
             ActualizarImagen();
             ActualizarCoords();
             cargando = false;
+
+            sucio = false;
+            ActualizarEstadoForm();
+        }
+
+        // ---------- Estado del formulario: nuevo / modificando / guardado ----------
+
+        private void Sucio()
+        {
+            if (cargando || sucio) return;
+            sucio = true;
+            ActualizarEstadoForm();
+        }
+
+        private void ActualizarEstadoForm()
+        {
+            if (nuevo) estadoForm.Poner(Loc.T("frmNuevoAloj"), "#1A73E8");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
+            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
         }
 
         private void ActualizarEstadoUI()
@@ -154,6 +199,8 @@ namespace BungaloApp
             lblEstado.Text = Loc.T("estado") + ": " + Loc.Translate(estadoTmp);
             lblLimpio.Text = Loc.T("limpio") + ": " + Loc.T(limpioTmp ? "rawClean" : "rawDirty");
         }
+
+        // ---------- Ubicación en el mapa ----------
 
         private void ActualizarCoords()
         {
@@ -184,89 +231,64 @@ namespace BungaloApp
                 latTmp = lat;
                 lngTmp = lng;
                 ActualizarCoords();
+                Sucio();
             }
         }
 
-        // ---------- Imagen / galería de fotos ----------
+        // ---------- Foto del alojamiento (una por alojamiento) ----------
+        // Con foto: se puede CAMBIAR o QUITAR. Sin foto: solo se puede AÑADIR.
 
         private void ActualizarImagen()
         {
-            System.Windows.Media.ImageSource src = null;
+            System.Windows.Media.ImageSource src = fotoTmp != null ? Util.ImgArchivo(fotoTmp) : null;
+            Util.PonerImagen(imgAloj, pnlSinImg, src);       // sin foto: cuadro «Sin imagen»
 
-            if (fotosTmp.Count > 0)
-            {
-                if (fotoIdx >= fotosTmp.Count) fotoIdx = fotosTmp.Count - 1;
-                if (fotoIdx < 0) fotoIdx = 0;
-                src = Util.ImgArchivo(fotosTmp[fotoIdx]);       // si el archivo ya no existe se verá «Sin imagen»
-            }
-            else if (!nuevo)
-            {
-                src = Util.ImagenPorTipo(cmbTipo.SelectedItem as string);
-            }
-            // alojamiento nuevo sin fotos: «Sin imagen»
-
-            Util.PonerImagen(imgAloj, pnlSinImg, src);
-
-            bool hayFotos = fotosTmp.Count > 0;
-            bool varias = fotosTmp.Count > 1;
-            btnFotoAnt.Visibility = varias ? Visibility.Visible : Visibility.Collapsed;
-            btnFotoSig.Visibility = varias ? Visibility.Visible : Visibility.Collapsed;
-            bdFotoPos.Visibility = hayFotos ? Visibility.Visible : Visibility.Collapsed;
-            lblFotoPos.Text = (fotoIdx + 1) + " / " + fotosTmp.Count;
-            btnFotoCambiar.IsEnabled = true;        // también sirve para cambiar la imagen genérica
-            btnFotoQuitar.IsEnabled = hayFotos;
+            bool hay = fotoTmp != null;
+            btnFotoAnadir.IsEnabled = !hay;
+            btnFotoCambiar.IsEnabled = hay;
+            btnFotoQuitar.IsEnabled = hay;
         }
 
-        private void cmbTipo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!cargando) ActualizarImagen();
-        }
+        // El tipo ya no cambia la imagen: cada alojamiento tiene la suya.
+        private void cmbTipo_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
 
-        private OpenFileDialog DialogoFoto(bool varias)
+        // Elige un archivo y deja encuadrarlo (proporción 16:10). Devuelve la ruta de la foto recortada o null.
+        private string ElegirYEncuadrar()
         {
-            return new OpenFileDialog { Filter = Loc.T("fotoFiltro"), Title = Loc.T("fotoTitulo"), Multiselect = varias };
+            var dlg = new OpenFileDialog { Filter = Loc.T("fotoFiltro"), Title = Loc.T("fotoTitulo") };
+            if (dlg.ShowDialog() != true) return null;
+            return RecortarFotoWindow.Recortar(Window.GetWindow(this), dlg.FileName, 1.6);
         }
 
         private void FotoAnadir_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = DialogoFoto(true);
-            if (dlg.ShowDialog() != true) return;
-            foreach (string f in dlg.FileNames) fotosTmp.Add(f);
-            fotoIdx = fotosTmp.Count - 1;
+            if (fotoTmp != null) return;
+            string ruta = ElegirYEncuadrar();
+            if (ruta == null) return;
+            fotoTmp = ruta;
             ActualizarImagen();
+            Sucio();
             Util.Toast(this, Loc.T("fotoAnadida"));
         }
 
         private void FotoCambiar_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = DialogoFoto(false);
-            if (dlg.ShowDialog() != true) return;
-            if (fotosTmp.Count == 0) { fotosTmp.Add(dlg.FileName); fotoIdx = 0; }   // sustituye a la imagen genérica
-            else fotosTmp[fotoIdx] = dlg.FileName;
+            if (fotoTmp == null) return;
+            string ruta = ElegirYEncuadrar();
+            if (ruta == null) return;
+            fotoTmp = ruta;
             ActualizarImagen();
+            Sucio();
             Util.Toast(this, Loc.T("fotoCambiada"));
         }
 
         private void FotoQuitar_Click(object sender, RoutedEventArgs e)
         {
-            if (fotosTmp.Count == 0) return;
-            fotosTmp.RemoveAt(fotoIdx);
+            if (fotoTmp == null) return;
+            fotoTmp = null;
             ActualizarImagen();
-            Util.Toast(this, Loc.T("fotoQuitada"));
-        }
-
-        private void FotoAnt_Click(object sender, RoutedEventArgs e)
-        {
-            if (fotosTmp.Count < 2) return;
-            fotoIdx = (fotoIdx - 1 + fotosTmp.Count) % fotosTmp.Count;
-            ActualizarImagen();
-        }
-
-        private void FotoSig_Click(object sender, RoutedEventArgs e)
-        {
-            if (fotosTmp.Count < 2) return;
-            fotoIdx = (fotoIdx + 1) % fotosTmp.Count;
-            ActualizarImagen();
+            Sucio();
+            Util.Toast(this, Loc.T("fotoQuitada"), true);
         }
 
         // ---------- Estado y limpieza ----------
@@ -278,7 +300,7 @@ namespace BungaloApp
             {
                 string estado = s;
                 var mi = new MenuItem { Header = Loc.Translate(estado), IsChecked = estado == estadoTmp };
-                mi.Click += (o, a) => { estadoTmp = estado; ActualizarEstadoUI(); };
+                mi.Click += (o, a) => { estadoTmp = estado; ActualizarEstadoUI(); Sucio(); };
                 menu.Items.Add(mi);
             }
             menu.IsOpen = true;
@@ -289,12 +311,13 @@ namespace BungaloApp
             estadoTmp = "Esp. Limpieza";
             limpioTmp = false;
             ActualizarEstadoUI();
+            Sucio();
             Util.Toast(this, Loc.T("alojLimpiezaMsg"));
         }
 
         // ---------- Guardar / eliminar / cancelar ----------
 
-        private bool Validar(out int cap, out int pers, out int m2, out decimal precio)
+        private bool Validar()
         {
             bool ok = true, primero = true;
             Action<Control, string> err = (c, m) => { Util.MostrarError(c, m, primero); primero = false; ok = false; };
@@ -306,13 +329,12 @@ namespace BungaloApp
 
             if (cmbTipo.SelectedItem == null) err(cmbTipo, Loc.T("vAlojTipo"));
 
-            bool capOk = int.TryParse(txtCap.Text, out cap) && cap > 0;
-            if (!capOk) err(txtCap, Loc.T("vAlojCap"));
+            // las cajas numéricas ya limitan los valores; esto es solo una red de seguridad
+            if (nbPers.Valor > nbCap.Valor) err(nbPers, Loc.T("vAlojPers"));
 
-            if (!int.TryParse(txtPers.Text, out pers) || pers < 0 || (capOk && pers > cap)) err(txtPers, Loc.T("vAlojPers"));
-            precio = nbPrecio.Valor;
-            if (!int.TryParse(txtM2.Text, out m2) || m2 <= 0) err(txtM2, Loc.T("vAlojTam"));
-            if (cmbTemporada.SelectedItem == null) err(cmbTemporada, Loc.T("vAlojTemp"));
+            // coherencia de tarifas por temporada: baja ≤ media ≤ alta
+            if (nbPrecioMedia.Valor < nbPrecioBaja.Valor) err(nbPrecioMedia, Loc.T("vTarifaOrden"));
+            if (nbPrecioAlta.Valor < nbPrecioMedia.Valor) err(nbPrecioAlta, Loc.T("vTarifaOrden"));
 
             if (!ok) Util.Toast(this, Loc.T("revisaCampos"), true);
             return ok;
@@ -320,8 +342,7 @@ namespace BungaloApp
 
         private void Guardar_Click(object sender, RoutedEventArgs e)
         {
-            int cap, pers, m2; decimal precio;
-            if (!Validar(out cap, out pers, out m2, out precio)) return;
+            if (!Validar()) return;
             string nombre = txtNombre.Text.Trim();
 
             // Si cambia el nombre, actualizar también las reservas que lo usan
@@ -332,22 +353,26 @@ namespace BungaloApp
             a.Nombre = nombre;
             a.Tipo = (string)cmbTipo.SelectedItem;
             a.Estado = estadoTmp; a.Limpio = limpioTmp;
-            a.CapacidadMax = cap;
-            a.PersonasAlojadas = pers;
-            a.PrecioNoche = precio;
-            a.Tamano = m2;
-            a.Temporada = (string)cmbTemporada.SelectedItem;
+            a.CapacidadMax = (int)nbCap.Valor;
+            a.PersonasAlojadas = (int)nbPers.Valor;
+            a.PrecioBaja = nbPrecioBaja.Valor;
+            a.PrecioMedia = nbPrecioMedia.Valor;
+            a.PrecioAlta = nbPrecioAlta.Valor;
+            a.Tamano = (int)nbM2.Valor;
             a.Wifi = chkWifi.IsChecked == true; a.Aire = chkAire.IsChecked == true; a.Lavadora = chkLav.IsChecked == true;
             a.Tv = chkTv.IsChecked == true; a.Mascotas = chkMasc.IsChecked == true;
             a.Ubicacion = txtUbicacion.Text; a.Descripcion = txtDesc.Text;
             a.Lat = latTmp; a.Lng = lngTmp;
-            a.Fotos = new List<string>(fotosTmp);
+            a.Fotos = new List<string>();
+            if (fotoTmp != null) a.Fotos.Add(fotoTmp);
 
-            if (nuevo) DataStore.Alojamientos.Add(a);
+            if (nuevo) { DataStore.Alojamientos.Add(a); nuevo = false; }
             vista.Refresh();
             dgAloj.Items.Refresh();
             ActualizarTotales();
             dgAloj.SelectedItem = a;
+            sucio = false;
+            ActualizarEstadoForm();
             Util.Toast(this, Loc.T("alojGuardado"));
         }
 
@@ -365,7 +390,7 @@ namespace BungaloApp
             ActualizarTotales();
             dgAloj.SelectedItem = null;
             NuevoFormulario();
-            Util.Toast(this, Loc.T("alojEliminado"));
+            Util.Toast(this, Loc.T("alojEliminado"), true);      // rojo: es un borrado
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)

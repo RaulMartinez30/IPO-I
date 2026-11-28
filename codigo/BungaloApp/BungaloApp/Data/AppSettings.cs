@@ -80,18 +80,21 @@ namespace BungaloApp
                 r["AppBg"] = B("#000000"); r["PanelBg"] = B("#000000"); r["TextBrush"] = B("#FFFF00");
                 r["LineBrush"] = B("#FFFFFF"); r["MutedBrush"] = B("#FFFFFF");
                 r["AltRowBg"] = B("#141414"); r["HeaderBg"] = B("#2B2B2B"); r["GridLineBrush"] = B("#FFFFFF");
+                r["InputBg"] = B("#000000"); r["InputText"] = B("#FFFF00"); r["InputBorder"] = B("#FFFFFF");
             }
             else if (t == "Oscuro")
             {
                 r["AppBg"] = B("#1E2128"); r["PanelBg"] = B("#2A2E37"); r["TextBrush"] = B("#EDEDED");
                 r["LineBrush"] = B("#8A8F9A"); r["MutedBrush"] = B("#A0A5B0");
                 r["AltRowBg"] = B("#323743"); r["HeaderBg"] = B("#3A3F4B"); r["GridLineBrush"] = B("#4A4F5A");
+                r["InputBg"] = B("#1B1E24"); r["InputText"] = B("#EDEDED"); r["InputBorder"] = B("#8A8F9A");
             }
             else
             {
                 r["AppBg"] = B("#F2F4F7"); r["PanelBg"] = B("#FFFFFF"); r["TextBrush"] = B("#1E1E1E");
                 r["LineBrush"] = B("#000000"); r["MutedBrush"] = B("#6B6B6B");
                 r["AltRowBg"] = B("#F0F0F0"); r["HeaderBg"] = B("#CFCFCF"); r["GridLineBrush"] = B("#DDDDDD");
+                r["InputBg"] = B("#FFFFFF"); r["InputText"] = B("#1E1E1E"); r["InputBorder"] = B("#7A7A7A");
             }
 
             foreach (Window w in Application.Current.Windows)

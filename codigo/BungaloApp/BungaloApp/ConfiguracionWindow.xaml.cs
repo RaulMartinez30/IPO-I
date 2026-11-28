@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Media;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace BungaloApp
 {
@@ -104,12 +105,38 @@ namespace BungaloApp
             AppSettings.Aplicar();
         }
 
-        private void Aplicar_Click(object sender, RoutedEventArgs e) { Guardar(); }
+        private readonly DispatcherTimer okTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+
+        private void Aplicar_Click(object sender, RoutedEventArgs e)
+        {
+            Guardar();
+            MostrarOk();
+        }
+
+        // Confirmación visible dentro de la propia ventana (el aviso de la principal quedaría tapado)
+        private void MostrarOk()
+        {
+            txtOk.Text = "✔ " + Loc.T("cfgAplicada");
+            bdOk.Visibility = Visibility.Visible;
+            Util.Fade(bdOk, 0, 1, 250);
+            okTimer.Stop();
+            okTimer.Tick -= OkTimer_Tick;
+            okTimer.Tick += OkTimer_Tick;
+            okTimer.Start();
+        }
+
+        private void OkTimer_Tick(object sender, EventArgs e)
+        {
+            okTimer.Stop();
+            bdOk.Visibility = Visibility.Collapsed;
+        }
 
         private void Aceptar_Click(object sender, RoutedEventArgs e)
         {
             Guardar();
+            var main = Owner as MainWindow;
             Close();
+            if (main != null) main.MostrarToast(Loc.T("cfgAplicada"));
         }
 
         private void Cancelar_Click(object sender, RoutedEventArgs e)

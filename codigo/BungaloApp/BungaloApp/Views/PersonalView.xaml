@@ -1,6 +1,7 @@
 <UserControl x:Class="BungaloApp.PersonalView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:BungaloApp">
     <Grid Margin="6">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.6*"/>
@@ -21,7 +22,7 @@
                 </Grid>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <TextBlock x:Name="lblTotal" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="Nuevo empleado  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
+                    <Button Content="AÑADIR NUEVO EMPLEADO  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
                 </DockPanel>
                 <DataGrid x:Name="dgPersonal" SelectionChanged="dgPersonal_SelectionChanged">
                     <DataGrid.Columns>
@@ -46,13 +47,14 @@
         <Border Grid.Column="1" Style="{StaticResource Card}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DE EMPLEADO" Style="{StaticResource H2}"/>
+                <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
                     <Button x:Name="btnBaja" Content="DAR BAJA" Style="{StaticResource BtnRojo}" Click="Baja_Click" ToolTip="Dar de baja al empleado: sus actividades futuras quedarán sin monitor"/>
                     <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,6,0">
+                    <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
                             <StackPanel>
                                 <Border Width="90" Height="90" CornerRadius="45" Background="#90A4AE" BorderBrush="Black" BorderThickness="2">
@@ -74,14 +76,36 @@
                                 <TextBox x:Name="txtApellidos"/>
                             </StackPanel>
                         </StackPanel>
-                        <TextBlock Text="Teléfono" Style="{StaticResource Lbl}"/>
-                        <TextBox x:Name="txtTelefono" MaxLength="9"/>
-                        <TextBlock Text="E-mail" Style="{StaticResource Lbl}"/>
-                        <TextBox x:Name="txtEmail"/>
-                        <TextBlock Text="IDIOMAS (ej. ES / EN)" Style="{StaticResource Lbl}"/>
-                        <TextBox x:Name="txtIdiomas" ToolTip="Escribe los idiomas separados por barras. Ej.: ES / EN"/>
-                        <TextBlock Text="ESPECIALIDADES" Style="{StaticResource Lbl}"/>
-                        <TextBox x:Name="txtEspecialidad"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="Teléfono" Style="{StaticResource Lbl}"/>
+                                <TextBox x:Name="txtTelefono" MaxLength="9" Width="120" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="E-mail" Style="{StaticResource Lbl}"/>
+                                <TextBox x:Name="txtEmail"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="IDIOMA PRINCIPAL" Style="{StaticResource Lbl}"/>
+                        <ComboBox x:Name="cmbIdiomaPrincipal" Width="230" HorizontalAlignment="Left" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                  SelectionChanged="IdiomaPrincipal_Changed" ToolTip="Idioma principal del empleado"/>
+                        <TextBlock Text="IDIOMAS SECUNDARIOS (máx. 3)" Style="{StaticResource Lbl}"/>
+                        <WrapPanel x:Name="pnlIdiomasSec" Margin="0,2,0,0"/>
+                        <Button x:Name="btnAddIdioma" Content="＋ Añadir idioma" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,0,3"
+                                HorizontalAlignment="Left" Click="AddIdioma_Click" ToolTip="Añadir un idioma secundario (hasta 3)"/>
+
+                        <TextBlock Text="ESPECIALIDADES (máx. 2)" Style="{StaticResource Lbl}"/>
+                        <WrapPanel x:Name="pnlEspecialidades" Margin="0,2,0,0"/>
+                        <Button x:Name="btnAddEsp" Content="＋ Añadir especialidad" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,0,3"
+                                HorizontalAlignment="Left" Click="AddEsp_Click" ToolTip="Añadir una especialidad (hasta 2)"/>
+
+                        <TextBlock Text="DISPONIBILIDAD" Style="{StaticResource Lbl}"/>
+                        <WrapPanel x:Name="pnlDias" Margin="0,2,0,0" ToolTip="Días de la semana en los que el empleado puede trabajar"/>
                         <TextBlock Text="FORMACIÓN Y TITULACIÓN" Style="{StaticResource Lbl}"/>
                         <TextBox x:Name="txtFormacion" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                     </StackPanel>

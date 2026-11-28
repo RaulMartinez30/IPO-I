@@ -76,16 +76,11 @@ namespace BungaloApp
             return Img("bungalow.jpg");
         }
 
-        /// <summary>Primera foto de la galería del alojamiento; si no tiene, la imagen genérica de su tipo.</summary>
+        /// <summary>Foto propia del alojamiento (la primera de su lista). Null si no tiene: se mostrará «Sin imagen».</summary>
         public static BitmapImage ImagenAlojamiento(Alojamiento a)
         {
-            if (a == null) return null;
-            if (a.Fotos != null && a.Fotos.Count > 0)
-            {
-                var f = ImgArchivo(a.Fotos[0]);
-                if (f != null) return f;
-            }
-            return ImagenPorTipo(a.Tipo);
+            if (a == null || a.Fotos == null || a.Fotos.Count == 0) return null;
+            return ImgArchivo(a.Fotos[0]);
         }
 
         /// <summary>Muestra la imagen o, si no hay, el cuadro «Sin imagen».</summary>
@@ -208,7 +203,10 @@ namespace BungaloApp
         private static Control Pintable(Control campo)
         {
             var hp = campo as HoraPicker;
-            return hp != null ? hp.ControlInterno : campo;
+            if (hp != null) return hp.ControlInterno;
+            var nb = campo as NumeroBox;
+            if (nb != null) return nb.ControlInterno;
+            return campo;
         }
 
         public static void QuitarError(Control campo)
@@ -255,6 +253,8 @@ namespace BungaloApp
             if (dp != null) { dp.SelectedDateChanged += (s, e) => QuitarError(campo); return; }
             var hp = campo as HoraPicker;
             if (hp != null) { hp.ValorCambiado += (s, e) => QuitarError(campo); return; }
+            var nb = campo as NumeroBox;
+            if (nb != null) { nb.ValorCambiado += (s, e) => QuitarError(campo); return; }
             var tg = campo as ToggleButton;
             if (tg != null)
             {
@@ -265,28 +265,159 @@ namespace BungaloApp
 
         // ---------------------------------------------------------------- banderas
 
-        /// <summary>Bandera del idioma: España usa la imagen del proyecto; el Reino Unido se dibuja aquí.</summary>
+        /// <summary>
+        /// Bandera circular del idioma. España usa la imagen del proyecto si está incluida; si no, se dibuja.
+        /// El Reino Unido se dibuja siempre (no hay imagen).
+        /// </summary>
         public static ImageSource Bandera(string idioma)
         {
-            if (idioma == "ES") return Img("bandera_es.png") ?? Img("España_bandera-removebg-preview.png");
-            return BanderaEN();
+            if (idioma == "ES")
+            {
+                var img = Img("bandera_es.png") ?? Img("España_bandera-removebg-preview.png");
+                if (img != null) return img;
+                return Circular(g =>
+                {
+                    var rojo = new SolidColorBrush(Color.FromRgb(0xC6, 0x0B, 0x1E));
+                    var amarillo = new SolidColorBrush(Color.FromRgb(0xFF, 0xC4, 0x00));
+                    g.Children.Add(new GeometryDrawing(rojo, null, new RectangleGeometry(new Rect(0, 0, 30, 30))));
+                    g.Children.Add(new GeometryDrawing(amarillo, null, new RectangleGeometry(new Rect(0, 7.5, 30, 15))));
+                });
+            }
+            return Circular(g =>
+            {
+                var azul = new SolidColorBrush(Color.FromRgb(0x01, 0x21, 0x69));
+                var rojo = new SolidColorBrush(Color.FromRgb(0xC8, 0x10, 0x2E));
+                var flag = new DrawingGroup();
+                flag.Transform = new TranslateTransform(-15, 0);       // recorte central de la bandera 2:1
+                flag.Children.Add(new GeometryDrawing(azul, null, new RectangleGeometry(new Rect(0, 0, 60, 30))));
+                var diagonales = Geometry.Parse("M0,0 L60,30 M60,0 L0,30");
+                flag.Children.Add(new GeometryDrawing(null, new Pen(Brushes.White, 6), diagonales));
+                flag.Children.Add(new GeometryDrawing(null, new Pen(rojo, 2), diagonales));
+                flag.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(0, 10, 60, 10))));
+                flag.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(25, 0, 10, 30))));
+                flag.Children.Add(new GeometryDrawing(rojo, null, new RectangleGeometry(new Rect(0, 12, 60, 6))));
+                flag.Children.Add(new GeometryDrawing(rojo, null, new RectangleGeometry(new Rect(27, 0, 6, 30))));
+                g.Children.Add(flag);
+            });
         }
 
-        private static ImageSource BanderaEN()
+        // Dibuja algo dentro de un círculo de 30x30 con un fino borde
+        private static ImageSource Circular(Action<DrawingGroup> pintar)
         {
-            var azul = new SolidColorBrush(Color.FromRgb(0x01, 0x21, 0x69));
-            var rojo = new SolidColorBrush(Color.FromRgb(0xC8, 0x10, 0x2E));
+            var interior = new DrawingGroup();
+            pintar(interior);
+            interior.ClipGeometry = new EllipseGeometry(new Rect(0, 0, 30, 30));
             var g = new DrawingGroup();
-            g.Children.Add(new GeometryDrawing(azul, null, new RectangleGeometry(new Rect(0, 0, 60, 30))));
-            var diagonales = Geometry.Parse("M0,0 L60,30 M60,0 L0,30");
-            g.Children.Add(new GeometryDrawing(null, new Pen(Brushes.White, 6), diagonales));
-            g.Children.Add(new GeometryDrawing(null, new Pen(rojo, 2), diagonales));
-            g.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(0, 10, 60, 10))));
-            g.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(25, 0, 10, 30))));
-            g.Children.Add(new GeometryDrawing(rojo, null, new RectangleGeometry(new Rect(0, 12, 60, 6))));
-            g.Children.Add(new GeometryDrawing(rojo, null, new RectangleGeometry(new Rect(27, 0, 6, 30))));
-            g.ClipGeometry = new RectangleGeometry(new Rect(0, 0, 60, 30));
+            g.Children.Add(interior);
+            g.Children.Add(new GeometryDrawing(null, new Pen(new SolidColorBrush(Color.FromArgb(130, 0, 0, 0)), 0.8),
+                                               new EllipseGeometry(new Rect(0.4, 0.4, 29.2, 29.2))));
             return new DrawingImage(g);
+        }
+
+        // ---------------------------------------------------------------- icono de la aplicación
+
+        private static ImageSource iconoCache;
+
+        /// <summary>
+        /// Icono de la aplicación: mono_idle.png recortado a su contenido y centrado en un cuadrado de 256 px,
+        /// para que ocupe todo el icono y no se vea pequeño en la barra de tareas.
+        /// </summary>
+        public static ImageSource IconoApp()
+        {
+            if (iconoCache != null) return iconoCache;
+            var src = Img("mono_idle.png");
+            if (src == null) return null;
+            try
+            {
+                var fmt = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+                int w = fmt.PixelWidth, h = fmt.PixelHeight, stride = w * 4;
+                var px = new byte[stride * h];
+                fmt.CopyPixels(px, stride, 0);
+
+                int minX = w, minY = h, maxX = -1, maxY = -1;
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                        if (px[y * stride + x * 4 + 3] > 16)
+                        {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                if (maxX < 0) { iconoCache = src; return iconoCache; }
+
+                int bw = maxX - minX + 1, bh = maxY - minY + 1;
+                var recorte = new CroppedBitmap(fmt, new Int32Rect(minX, minY, bw, bh));
+                var dv = new DrawingVisual();
+                using (DrawingContext dc = dv.RenderOpen())
+                {
+                    double lado = 256, area = lado * 0.94;
+                    double esc = Math.Min(area / bw, area / bh);
+                    double dw = bw * esc, dh = bh * esc;
+                    dc.DrawImage(recorte, new Rect((lado - dw) / 2, (lado - dh) / 2, dw, dh));
+                }
+                var rtb = new RenderTargetBitmap(256, 256, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(dv);
+                rtb.Freeze();
+                iconoCache = rtb;
+            }
+            catch { iconoCache = src; }
+            return iconoCache;
+        }
+
+        // ---------------------------------------------------------------- estado del formulario (cambios sin guardar)
+
+        /// <summary>Avisa cada vez que el usuario cambia algún control de un formulario.</summary>
+        public static void VigilarCambios(DependencyObject raiz, Action alCambiar)
+        {
+            var tb = raiz as TextBox;
+            if (tb != null) tb.TextChanged += (s, e) => alCambiar();
+            var cb = raiz as ComboBox;
+            if (cb != null) cb.SelectionChanged += (s, e) => alCambiar();
+            var dp = raiz as DatePicker;
+            if (dp != null) dp.SelectedDateChanged += (s, e) => alCambiar();
+            var tg = raiz as ToggleButton;
+            if (tg != null) { tg.Checked += (s, e) => alCambiar(); tg.Unchecked += (s, e) => alCambiar(); }
+            var hp = raiz as HoraPicker;
+            if (hp != null) hp.ValorCambiado += (s, e) => alCambiar();
+            var nb = raiz as NumeroBox;
+            if (nb != null) nb.ValorCambiado += (s, e) => alCambiar();
+
+            var hijos = new List<DependencyObject>();
+            foreach (object h in LogicalTreeHelper.GetChildren(raiz))
+            {
+                var d = h as DependencyObject;
+                if (d != null) hijos.Add(d);
+            }
+            foreach (DependencyObject d in hijos) VigilarCambios(d, alCambiar);
+        }
+
+        // ---------------------------------------------------------------- precios por temporada
+
+        /// <summary>Temporada de una fecha: alta (jul-ago), media (abr-jun y sep-oct) y baja (nov-mar).</summary>
+        public static string TemporadaDe(DateTime d)
+        {
+            int m = d.Month;
+            if (m == 7 || m == 8) return "Alta";
+            if ((m >= 4 && m <= 6) || m == 9 || m == 10) return "Media";
+            return "Baja";
+        }
+
+        /// <summary>Suma el precio de cada noche según la temporada en la que cae. Devuelve las temporadas implicadas («Alta/Media»).</summary>
+        public static decimal PrecioEstancia(Alojamiento a, DateTime entrada, DateTime salida, out int noches, out string temporadas)
+        {
+            decimal total = 0;
+            noches = 0;
+            var vistas = new List<string>();
+            for (DateTime d = entrada.Date; d < salida.Date; d = d.AddDays(1))
+            {
+                string t = TemporadaDe(d);
+                total += a.PrecioPara(t);
+                noches++;
+                if (!vistas.Contains(t)) vistas.Add(t);
+            }
+            temporadas = string.Join("/", vistas);
+            return total;
         }
 
         // ---------------------------------------------------------------- barra de título oscura
