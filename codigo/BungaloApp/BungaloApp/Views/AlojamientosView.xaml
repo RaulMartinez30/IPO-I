@@ -22,10 +22,14 @@
                         <ComboBox x:Name="cmbFiltroEstado" Width="170" SelectionChanged="Filtro_Changed" ToolTip="Filtra los alojamientos por su estado"/>
                     </StackPanel>
                 </WrapPanel>
-                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                    <TextBlock x:Name="lblTotales" DockPanel.Dock="Left" VerticalAlignment="Center" TextWrapping="Wrap" Width="190"/>
-                    <Button Content="AÑADIR NUEVO ALOJAMIENTO  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
-                </DockPanel>
+                <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="lblTotales" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                    <Button Grid.Column="1" Content="AÑADIR NUEVO ALOJAMIENTO  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
+                </Grid>
                 <DataGrid x:Name="dgAloj" SelectionChanged="dgAloj_SelectionChanged" MouseDoubleClick="dgAloj_MouseDoubleClick" ToolTip="Selecciona un alojamiento para ver y editar sus datos">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="NOMBRE" Binding="{Binding Nombre}" Width="Auto"/>
@@ -41,11 +45,11 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DEL ALOJAMIENTO" Style="{StaticResource H2}"/>
                 <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right">
                     <Button Content="Guardar" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
                     <Button Content="Eliminar" Style="{StaticResource BtnRojo}" Click="Eliminar_Click" ToolTip="Eliminar este alojamiento (se pedirá confirmación)"/>
                     <Button Content="Cancelar" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
-                </StackPanel>
+                </WrapPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
                         <Border BorderBrush="Black" BorderThickness="1" Height="150" Background="{DynamicResource PanelBg}">
@@ -57,14 +61,14 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                        <WrapPanel Margin="0,2,0,4">
                             <Button x:Name="btnFotoAnadir" Content="➕ Añadir foto" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoAnadir_Click"
                                     ToolTip="Añadir una foto al alojamiento (solo si todavía no tiene)"/>
                             <Button x:Name="btnFotoCambiar" Content="🔄 Cambiar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoCambiar_Click"
                                     ToolTip="Sustituir la foto del alojamiento por otra"/>
                             <Button x:Name="btnFotoQuitar" Content="🗑 Quitar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoQuitar_Click"
                                     ToolTip="Quitar la foto del alojamiento"/>
-                        </StackPanel>
+                        </WrapPanel>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -90,9 +94,9 @@
                                 <RowDefinition/>
                                 <RowDefinition/>
                             </Grid.RowDefinitions>
-                            <TextBlock x:Name="lblEstado" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="lblEstado" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <Button x:Name="btnEstado" Grid.Column="1" Content="CAMBIAR ESTADO" Style="{StaticResource BtnAzul}" Click="CambiarEstado_Click" ToolTip="Cambiar estado del alojamiento"/>
-                            <TextBlock x:Name="lblLimpio" Grid.Row="1" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="lblLimpio" Grid.Row="1" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <Button Grid.Row="1" Grid.Column="1" Content="SOLICITAR LIMPIEZA" Style="{StaticResource BtnAzul}" Click="Limpieza_Click" ToolTip="Solicitar limpieza del alojamiento"/>
                         </Grid>
 

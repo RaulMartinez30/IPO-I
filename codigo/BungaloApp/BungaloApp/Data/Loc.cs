@@ -270,6 +270,8 @@ namespace BungaloApp
             { "rawReserved",         new[]{ "Reservado", "Reserved" } },
             { "rawClean",            new[]{ "Limpio", "Clean" } },
             { "rawDirty",            new[]{ "Sucio", "Dirty" } },
+            { "rawYes",              new[]{ "Sí", "Yes" } },
+            { "rawNo",               new[]{ "No", "No" } },
             { "rawNotAssigned",      new[]{ "Sin asignar", "Unassigned" } },
             { "rawMaintenance",      new[]{ "En Mantenimiento", "Under maintenance" } },
             { "rawCleaning",         new[]{ "Esp. Limpieza", "Awaiting cleaning" } },

@@ -269,6 +269,36 @@
             </Setter>
         </Style>
 
+
+        <!-- ===== Más controles que seguían los colores de Windows en modo oscuro ===== -->
+        <Style TargetType="GroupBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+        </Style>
+        <!-- las marcas de la regla del Slider se dibujan con el Foreground (por defecto negro) -->
+        <Style TargetType="Slider">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        <!-- calendario desplegable del DatePicker: heredaba el texto claro sobre fondo blanco -->
+        <Style TargetType="Calendar">
+            <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+        </Style>
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+        </Style>
+        <Style TargetType="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+
         <!-- Botón de día de la semana (disponibilidad del personal) -->
         <Style x:Key="DiaToggle" TargetType="ToggleButton">
             <Setter Property="Width" Value="34"/>

@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
 namespace BungaloApp
@@ -255,10 +256,36 @@ namespace BungaloApp
             Close();
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PUNTO { public int X, Y; }
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out PUNTO p);
+        private PUNTO ultimaPosRaton;
+
+        // Solo cuenta como actividad lo que hace una persona: teclas, texto, clics, rueda
+        // y movimiento REAL del ratón. WPF genera por su cuenta eventos de ratón "sintéticos"
+        // (al cambiar el layout, abrirse un tooltip, una animación...) aunque el ratón esté quieto;
+        // contarlos reiniciaba el contador de inactividad y la sesión nunca se cerraba.
         private void ActividadGlobal(object sender, PreProcessInputEventArgs e)
         {
             InputEventArgs i = e.StagingItem.Input;
-            if (i is MouseEventArgs || i is KeyboardEventArgs) ultimaActividad = DateTime.Now;
+
+            if (i is KeyEventArgs || i is TextCompositionEventArgs ||
+                i is MouseButtonEventArgs || i is MouseWheelEventArgs)
+            {
+                ultimaActividad = DateTime.Now;
+                return;
+            }
+
+            if (i is MouseEventArgs)
+            {
+                PUNTO p;
+                if (GetCursorPos(out p) && (p.X != ultimaPosRaton.X || p.Y != ultimaPosRaton.Y))
+                {
+                    ultimaPosRaton = p;
+                    ultimaActividad = DateTime.Now;
+                }
+            }
         }
 
         // Cierra las ventanas hijas (Configuración, mapa...), vuelve al login y lo avisa sin bloquear con un cuadro de diálogo

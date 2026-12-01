@@ -74,7 +74,7 @@ namespace BungaloApp
             if (a != null)
             {
                 lblEstadoAloj.Text = Loc.T("estado") + ": " + Loc.Translate(a.Estado);
-                lblLimpioAloj.Text = Loc.T("limpio") + ": " + Loc.T(a.Limpio ? "rawClean" : "rawDirty");
+                lblLimpioAloj.Text = Loc.T("limpio") + ": " + Loc.T(a.Limpio ? "rawYes" : "rawNo");
             }
             ActualizarRecordatorio();
             ActualizarPrecioRec();
@@ -104,7 +104,10 @@ namespace BungaloApp
             if (r == null) return false;
             string t = (txtBuscar.Text ?? "").Trim().ToLower();
             string est = cmbFiltroEstado.SelectedItem as string ?? "Todos";
-            bool okTexto = t == "" || r.Cliente.ToLower().Contains(t) || r.Id.ToString().Contains(t);
+            bool okTexto = t == ""
+                || (r.Cliente ?? "").ToLower().Contains(t)
+                || r.Id.ToString().Contains(t)
+                || (r.Alojamiento ?? "").ToLower().Contains(t);
             bool okEstado = est == "Todos" || r.Estado == est;
             return okTexto && okEstado;
         }
@@ -340,7 +343,7 @@ namespace BungaloApp
                 return;
             }
             lblEstadoAloj.Text = Loc.T("estado") + ": " + Loc.Translate(a.Estado);
-            lblLimpioAloj.Text = Loc.T("limpio") + ": " + Loc.T(a.Limpio ? "rawClean" : "rawDirty");
+            lblLimpioAloj.Text = Loc.T("limpio") + ": " + Loc.T(a.Limpio ? "rawYes" : "rawNo");
             // foto propia del alojamiento; si no tiene, la imagen de su tipo; si tampoco, «Sin imagen»
             Util.PonerImagen(imgAloj, pnlSinImg, Util.ImagenAlojamiento(a));
             txtNotasAloj.Text = a.Notas;

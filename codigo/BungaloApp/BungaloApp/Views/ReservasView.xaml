@@ -17,13 +17,17 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="txtBuscar" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de cliente o ID de reserva" TextChanged="Filtro_Changed"/>
+                    <TextBox x:Name="txtBuscar" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de cliente, ID de reserva o alojamiento (ej. B101)" TextChanged="Filtro_Changed"/>
                     <ComboBox x:Name="cmbFiltroEstado" Grid.Column="1" Width="130" Margin="6,0,0,0" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado de reserva"/>
                 </Grid>
-                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                    <TextBlock x:Name="lblTotal" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="AÑADIR NUEVO CLIENTE  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click" ToolTip="Crear una nueva reserva"/>
-                </DockPanel>
+                <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="lblTotal" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                    <Button Grid.Column="1" Content="AÑADIR NUEVO CLIENTE  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click" ToolTip="Crear una nueva reserva"/>
+                </Grid>
                 <DataGrid x:Name="dgReservas" SelectionChanged="dgReservas_SelectionChanged">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="Auto"/>
@@ -51,11 +55,11 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="NUEVA / DETALLES DE RESERVA" Style="{StaticResource H2}"/>
                 <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right">
                     <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
                     <Button Content="ELIMINAR" Style="{StaticResource BtnRojo}" ToolTip="Eliminar esta reserva (se pedirá confirmación)" Click="Eliminar_Click"/>
                     <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
-                </StackPanel>
+                </WrapPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
@@ -97,18 +101,18 @@
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="220"/>
+                                        <ColumnDefinition Width="*" MinWidth="150"/>
+                                        <ColumnDefinition Width="1.2*" MinWidth="120"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="Alojamiento:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                                        <ComboBox x:Name="cmbAloj" Width="150" HorizontalAlignment="Left" SelectionChanged="cmbAloj_SelectionChanged" ToolTip="Elige el alojamiento: verás su foto, equipamiento y estado"/>
+                                        <ComboBox x:Name="cmbAloj" HorizontalAlignment="Stretch" SelectionChanged="cmbAloj_SelectionChanged" ToolTip="Elige el alojamiento: verás su foto, equipamiento y estado"/>
                                         <TextBlock Text="Equipamiento:" Style="{StaticResource Lbl}"/>
                                         <WrapPanel x:Name="pnlEquip" Margin="0,2,0,0"/>
-                                        <TextBlock x:Name="lblEstadoAloj" Margin="0,8,0,0"/>
-                                        <TextBlock x:Name="lblLimpioAloj"/>
+                                        <TextBlock x:Name="lblEstadoAloj" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="lblLimpioAloj" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="150" Margin="10,0,0,0" VerticalAlignment="Top" Background="{DynamicResource PanelBg}"
+                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="150" Margin="10,0,0,0" VerticalAlignment="Top" ClipToBounds="True" Background="{DynamicResource PanelBg}"
                                             ToolTip="Foto del alojamiento seleccionado">
                                         <Grid>
                                             <Image x:Name="imgAloj" Stretch="UniformToFill"/>
@@ -130,25 +134,25 @@
                                 <TextBlock Text="Ocupantes:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
                                 <Button x:Name="btnOcupantes" HorizontalAlignment="Left" Padding="10,3" Click="btnOcupantes_Click" ToolTip="Indicar cuántos adultos, niños y bebés se alojan"/>
                                 <Popup x:Name="popOcup" PlacementTarget="{Binding ElementName=btnOcupantes}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-                                    <Border Background="White" BorderBrush="Black" BorderThickness="2" Padding="10">
+                                    <Border Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="2" Padding="10">
                                         <StackPanel>
-                                            <TextBlock x:Name="lblCapOcup" Foreground="Black" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6" TextWrapping="Wrap" MaxWidth="230"/>
+                                            <TextBlock x:Name="lblCapOcup" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6" TextWrapping="Wrap" MaxWidth="230"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
-                                                <TextBlock Text="Adultos:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Adultos:" Width="70" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                                 <Button Content="−" Tag="A-" Width="26" Click="Ocup_Click" ToolTip="Quitar un adulto"/>
-                                                <TextBlock x:Name="lblAd" Width="28" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="lblAd" Width="28" TextAlignment="Center" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                                 <Button Content="+" Tag="A+" Width="26" Click="Ocup_Click" ToolTip="Añadir un adulto"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
-                                                <TextBlock Text="Niños:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Niños:" Width="70" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                                 <Button Content="−" Tag="N-" Width="26" Click="Ocup_Click" ToolTip="Quitar un niño"/>
-                                                <TextBlock x:Name="lblNi" Width="28" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="lblNi" Width="28" TextAlignment="Center" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                                 <Button Content="+" Tag="N+" Width="26" Click="Ocup_Click" ToolTip="Añadir un niño"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
-                                                <TextBlock Text="Bebés:" Width="70" Foreground="Black" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Bebés:" Width="70" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                                 <Button Content="−" Tag="B-" Width="26" Click="Ocup_Click" ToolTip="Quitar un bebé"/>
-                                                <TextBlock x:Name="lblBe" Width="28" TextAlignment="Center" Foreground="Black" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="lblBe" Width="28" TextAlignment="Center" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                                 <Button Content="+" Tag="B+" Width="26" Click="Ocup_Click" ToolTip="Añadir un bebé"/>
                                             </StackPanel>
                                         </StackPanel>

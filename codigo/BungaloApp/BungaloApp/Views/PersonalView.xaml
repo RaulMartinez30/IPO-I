@@ -20,10 +20,14 @@
                     <TextBox x:Name="txtBuscar" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre o especialidad del empleado" TextChanged="Filtro_Changed"/>
                     <ComboBox x:Name="cmbFiltroEstado" Grid.Column="1" Width="120" Margin="6,0,0,0" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado del empleado"/>
                 </Grid>
-                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                    <TextBlock x:Name="lblTotal" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="AÑADIR NUEVO EMPLEADO  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
-                </DockPanel>
+                <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="lblTotal" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                    <Button Grid.Column="1" Content="AÑADIR NUEVO EMPLEADO  ＋" Style="{StaticResource BtnAzul}" HorizontalAlignment="Right" Click="Nuevo_Click"/>
+                </Grid>
                 <DataGrid x:Name="dgPersonal" SelectionChanged="dgPersonal_SelectionChanged">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="Auto"/>
@@ -48,11 +52,11 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DE EMPLEADO" Style="{StaticResource H2}"/>
                 <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right">
                     <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
                     <Button x:Name="btnBaja" Content="DAR BAJA" Style="{StaticResource BtnRojo}" Click="Baja_Click" ToolTip="Dar de baja al empleado: sus actividades futuras quedarán sin monitor"/>
                     <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
-                </StackPanel>
+                </WrapPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">

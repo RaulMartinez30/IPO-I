@@ -197,7 +197,7 @@ namespace BungaloApp
         private void ActualizarEstadoUI()
         {
             lblEstado.Text = Loc.T("estado") + ": " + Loc.Translate(estadoTmp);
-            lblLimpio.Text = Loc.T("limpio") + ": " + Loc.T(limpioTmp ? "rawClean" : "rawDirty");
+            lblLimpio.Text = Loc.T("limpio") + ": " + Loc.T(limpioTmp ? "rawYes" : "rawNo");
         }
 
         // ---------- Ubicación en el mapa ----------
