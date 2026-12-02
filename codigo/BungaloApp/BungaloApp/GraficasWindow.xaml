@@ -20,7 +20,7 @@
                 <DatePicker x:Name="dpHasta" Width="120" Margin="6,0,0,0" SelectedDateChanged="CambioFechas"
                             ToolTip="Último día del periodo a representar"/>
             </StackPanel>
-            <TextBlock x:Name="lblAviso" DockPanel.Dock="Top" Foreground="#D32F2F" FontSize="11" Margin="0,0,0,6" Visibility="Collapsed"/>
+            <TextBlock x:Name="lblAviso" DockPanel.Dock="Top" Foreground="{DynamicResource ErrBrush}" FontSize="11" Margin="0,0,0,6" Visibility="Collapsed"/>
             <Border Background="White" BorderBrush="Black" BorderThickness="1">
                 <Canvas x:Name="lienzo" Width="700" Height="340" HorizontalAlignment="Center" VerticalAlignment="Center"
                         ToolTip="Pasa el ratón sobre un punto, barra o sector para ver su valor"/>

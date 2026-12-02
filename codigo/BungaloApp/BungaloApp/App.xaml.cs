@@ -22,7 +22,12 @@ namespace BungaloApp
                 if (w == null) return;
                 if (w.Icon == null) w.Icon = Util.IconoApp();
                 Util.TituloOscuro(w, AppSettings.Oscuro);
+                w.Language = AppSettings.Lenguaje;          // formato de fecha de los DatePicker y nombres de mes
+                Fmt.RefrescarDatePickers(w);
             }));
+
+            // Tasas de cambio actuales para la conversión de moneda (si no hay internet se usan valores orientativos)
+            Fmt.ActualizarTasas();
 
             base.OnStartup(e);
         }

@@ -58,13 +58,33 @@ namespace BungaloApp
                     dgReservas.ScrollIntoView(primera);
                 }
             }
+            // Llegada desde el panel de control: se selecciona la reserva que se ha pulsado
+            if (seleccion != null && seleccion.StartsWith("id:"))
+            {
+                int idSel;
+                Reserva elegida = int.TryParse(seleccion.Substring(3), out idSel)
+                    ? DataStore.Reservas.FirstOrDefault(r => r.Id == idSel) : null;
+                if (elegida != null)
+                {
+                    dgReservas.SelectedItem = elegida;
+                    dgReservas.ScrollIntoView(elegida);
+                }
+            }
+            Fantasma.SetTexto(txtBuscar, Loc.T("phBuscarReserva"));
             Loc.ApplyVisualTree(this);
+        }
+
+        private void LimpiarFiltros_Click(object sender, RoutedEventArgs e)
+        {
+            txtBuscar.Text = "";
+            cmbFiltroEstado.SelectedIndex = 0;
         }
 
         private void OnIdioma(object sender, EventArgs e)
         {
             bool previo = cargando;
             cargando = true;        // los cambios de idioma no cuentan como cambios del usuario
+            Fantasma.SetTexto(txtBuscar, Loc.T("phBuscarReserva"));
             dgReservas.Items.Refresh();
             ActualizarHeaders();
             ActualizarTotal();
@@ -202,8 +222,8 @@ namespace BungaloApp
         private void ActualizarEstadoForm()
         {
             if (nuevo) estadoForm.Poner(Loc.T("frmNuevaReserva"), "#1A73E8");
-            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
-            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), Paleta.Aviso);
+            else estadoForm.Poner(Loc.T("frmGuardado"), Paleta.Ok);
         }
 
         // ---------- Precio recomendado según alojamiento, fechas y temporada ----------
@@ -222,7 +242,7 @@ namespace BungaloApp
             int noches; string temps;
             precioRec = Util.PrecioEstancia(a, dpEntrada.SelectedDate.Value, dpSalida.SelectedDate.Value, out noches, out temps);
             string temporadas = string.Join("/", temps.Split('/').Select(t => Loc.Translate(t)));
-            lblPrecioRec.Text = Loc.F("precioRec", precioRec.ToString("0.##"), Loc.F("precioDet", noches, temporadas));
+            lblPrecioRec.Text = Loc.F("precioRec", Fmt.Dinero(precioRec), Loc.F("precioDet", noches, temporadas));
             lnkUsarPrecio.Visibility = Visibility.Visible;
         }
 
@@ -339,13 +359,13 @@ namespace BungaloApp
             if (a == null)
             {
                 lblEstadoAloj.Text = ""; lblLimpioAloj.Text = ""; txtNotasAloj.Text = "";
-                Util.PonerImagen(imgAloj, pnlSinImg, null);
+                Util.PonerImagen(imgAloj, bdImgAloj, null);
                 return;
             }
             lblEstadoAloj.Text = Loc.T("estado") + ": " + Loc.Translate(a.Estado);
             lblLimpioAloj.Text = Loc.T("limpio") + ": " + Loc.T(a.Limpio ? "rawYes" : "rawNo");
             // foto propia del alojamiento; si no tiene, la imagen de su tipo; si tampoco, «Sin imagen»
-            Util.PonerImagen(imgAloj, pnlSinImg, Util.ImagenAlojamiento(a));
+            Util.PonerImagen(imgAloj, bdImgAloj, Util.ImagenAlojamiento(a));
             txtNotasAloj.Text = a.Notas;
         }
 

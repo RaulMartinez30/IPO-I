@@ -73,11 +73,19 @@ namespace BungaloApp
             if (primero != null) dgPersonal.SelectedItem = primero; else NuevoFormulario();
 
             Util.VigilarCambios(pnlForm, Sucio);      // marca el formulario como «modificado» cuando el usuario toca algo
+            Fantasma.SetTexto(txtBuscar, Loc.T("phBuscarPersonal"));
             Loc.ApplyVisualTree(this);
+        }
+
+        private void LimpiarFiltros_Click(object sender, RoutedEventArgs e)
+        {
+            txtBuscar.Text = "";
+            cmbFiltroEstado.SelectedIndex = 0;
         }
 
         private void OnIdioma(object sender, EventArgs e)
         {
+            Fantasma.SetTexto(txtBuscar, Loc.T("phBuscarPersonal"));
             bool previo = cargando;
             cargando = true;        // los cambios de idioma no cuentan como cambios del usuario
             dgPersonal.Items.Refresh();
@@ -208,8 +216,8 @@ namespace BungaloApp
         private void ActualizarEstadoForm()
         {
             if (nuevo) estadoForm.Poner(Loc.T("frmNuevoEmp"), "#1A73E8");
-            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
-            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), Paleta.Aviso);
+            else estadoForm.Poner(Loc.T("frmGuardado"), Paleta.Ok);
         }
 
         // ---------- Idiomas y especialidades: un principal + secundarios con «chips» ----------

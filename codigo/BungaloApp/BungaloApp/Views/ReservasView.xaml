@@ -12,14 +12,17 @@
         <Border Grid.Column="0" Style="{StaticResource Card}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="GESTIÓN DE RESERVAS" Style="{StaticResource H2}"/>
-                <Grid DockPanel.Dock="Top" Margin="0,6">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="txtBuscar" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de cliente, ID de reserva o alojamiento (ej. B101)" TextChanged="Filtro_Changed"/>
-                    <ComboBox x:Name="cmbFiltroEstado" Grid.Column="1" Width="130" Margin="6,0,0,0" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado de reserva"/>
-                </Grid>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,8">
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="BUSCAR" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                        <TextBox x:Name="txtBuscar" Width="260" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de cliente, ID de reserva o alojamiento (ej. B101)" TextChanged="Filtro_Changed"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="ESTADO" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                        <ComboBox x:Name="cmbFiltroEstado" Width="140" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado de reserva"/>
+                    </StackPanel>
+                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="8,2" Click="LimpiarFiltros_Click" ToolTip="Vaciar la búsqueda y los filtros"/>
+                </WrapPanel>
                 <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -40,7 +43,7 @@
                                 <DataTemplate>
                                     <StackPanel Margin="4,2">
                                         <TextBlock Text="{Binding EstadoLoc}"/>
-                                        <TextBlock Text="{Binding Aviso}" Foreground="#D32F2F" FontSize="10"/>
+                                        <TextBlock Text="{Binding Aviso}" Foreground="{DynamicResource ErrBrush}" FontSize="10"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -102,7 +105,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" MinWidth="150"/>
-                                        <ColumnDefinition Width="1.2*" MinWidth="120"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="Alojamiento:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
@@ -112,15 +115,9 @@
                                         <TextBlock x:Name="lblEstadoAloj" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="lblLimpioAloj" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" Height="150" Margin="10,0,0,0" VerticalAlignment="Top" ClipToBounds="True" Background="{DynamicResource PanelBg}"
-                                            ToolTip="Foto del alojamiento seleccionado">
-                                        <Grid>
-                                            <Image x:Name="imgAloj" Stretch="UniformToFill"/>
-                                            <StackPanel x:Name="pnlSinImg" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="🖼" FontSize="28" HorizontalAlignment="Center" FontFamily="Segoe UI Emoji" Foreground="{DynamicResource MutedBrush}"/>
-                                            <TextBlock Text="Sin imagen" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
-                                        </StackPanel>
-                                        </Grid>
+                                    <Border x:Name="bdImgAloj" Grid.Column="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Width="220" Height="150" Margin="10,0,0,0" VerticalAlignment="Top"
+                                            ClipToBounds="True" Background="{DynamicResource PanelBg}" Visibility="Collapsed" ToolTip="Foto del alojamiento seleccionado">
+                                        <Image x:Name="imgAloj" Stretch="UniformToFill"/>
                                     </Border>
                                 </Grid>
                                 <TextBlock Text="Notas (INTERNAS) del alojamiento:" Style="{StaticResource Lbl}"/>
@@ -129,7 +126,7 @@
                             </StackPanel>
                         </GroupBox>
 
-                        <GroupBox Header="DETALLES DE LA RESERVA" Margin="0,0,0,8" Padding="6">
+                        <GroupBox Header="📅 DETALLES DE LA RESERVA" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
                                 <TextBlock Text="Ocupantes:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
                                 <Button x:Name="btnOcupantes" HorizontalAlignment="Left" Padding="10,3" Click="btnOcupantes_Click" ToolTip="Indicar cuántos adultos, niños y bebés se alojan"/>
@@ -193,10 +190,10 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <local:NumeroBox x:Name="nbPrecio" Width="130" VerticalAlignment="Top" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Importe total de la estancia en euros"/>
+                                    <local:NumeroBox x:Name="nbPrecio" Tipo="Dinero" Width="130" VerticalAlignment="Top" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Importe total de la estancia"/>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0">
                                         <TextBlock x:Name="lblPrecioRec" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
-                                        <TextBlock x:Name="lnkUsarPrecio" Text="↙ Usar este precio" Foreground="#1A73E8" FontSize="11" FontWeight="Bold" Cursor="Hand" Margin="0,2,0,0"
+                                        <TextBlock x:Name="lnkUsarPrecio" Text="↙ Usar este precio" Foreground="{DynamicResource LinkBrush}" FontSize="11" FontWeight="Bold" Cursor="Hand" Margin="0,2,0,0"
                                                    HorizontalAlignment="Left" MouseLeftButtonUp="UsarPrecio_Click" ToolTip="Poner el precio recomendado en el campo Precio total"/>
                                     </StackPanel>
                                 </Grid>
@@ -207,7 +204,7 @@
                                     <RadioButton x:Name="rbEliminada" Content="Eliminada" GroupName="est" Margin="0,0,12,0" Checked="rbEstado_Checked" ToolTip="La reserva desaparecerá de la lista en 2 días"/>
                                     <RadioButton x:Name="rbCancelada" Content="Cancelada" GroupName="est" Checked="rbEstado_Checked" ToolTip="Reserva cancelada por el cliente"/>
                                 </StackPanel>
-                                <TextBlock x:Name="lblRecordatorio" Foreground="#E53935" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblRecordatorio" Foreground="{DynamicResource ErrBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
                                 <TextBlock Text="Solicitudes especiales del cliente:" Style="{StaticResource Lbl}"/>
                                 <TextBox x:Name="txtSolicitudes" Height="55" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>

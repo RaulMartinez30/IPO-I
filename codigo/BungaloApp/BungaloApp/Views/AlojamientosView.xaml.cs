@@ -111,6 +111,12 @@ namespace BungaloApp
             return (t == "Todos" || a.Tipo == t) && (est == "Todos" || a.Estado == est);
         }
 
+        private void LimpiarFiltros_Click(object sender, RoutedEventArgs e)
+        {
+            cmbFiltroTipo.SelectedIndex = 0;
+            cmbFiltroEstado.SelectedIndex = 0;
+        }
+
         private void Filtro_Changed(object sender, SelectionChangedEventArgs e)
         {
             if (vista != null) vista.Refresh();
@@ -190,8 +196,8 @@ namespace BungaloApp
         private void ActualizarEstadoForm()
         {
             if (nuevo) estadoForm.Poner(Loc.T("frmNuevoAloj"), "#1A73E8");
-            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
-            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), Paleta.Aviso);
+            else estadoForm.Poner(Loc.T("frmGuardado"), Paleta.Ok);
         }
 
         private void ActualizarEstadoUI()
@@ -241,7 +247,7 @@ namespace BungaloApp
         private void ActualizarImagen()
         {
             System.Windows.Media.ImageSource src = fotoTmp != null ? Util.ImgArchivo(fotoTmp) : null;
-            Util.PonerImagen(imgAloj, pnlSinImg, src);       // sin foto: cuadro «Sin imagen»
+            Util.PonerImagen(imgAloj, bdImgAloj, src);       // sin foto: el marco desaparece
 
             bool hay = fotoTmp != null;
             btnFotoAnadir.IsEnabled = !hay;

@@ -13,14 +13,15 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="LISTADO DE ALOJAMIENTOS" Style="{StaticResource H2}"/>
                 <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,8">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,16,4">
-                        <TextBlock Text="Tipo:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <ComboBox x:Name="cmbFiltroTipo" Width="130" SelectionChanged="Filtro_Changed"/>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="TIPO" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                        <ComboBox x:Name="cmbFiltroTipo" Width="140" SelectionChanged="Filtro_Changed"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <TextBlock Text="Estado:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="ESTADO" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
                         <ComboBox x:Name="cmbFiltroEstado" Width="170" SelectionChanged="Filtro_Changed" ToolTip="Filtra los alojamientos por su estado"/>
                     </StackPanel>
+                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="8,2" Click="LimpiarFiltros_Click" ToolTip="Vaciar la búsqueda y los filtros"/>
                 </WrapPanel>
                 <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>
@@ -46,108 +47,124 @@
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DEL ALOJAMIENTO" Style="{StaticResource H2}"/>
                 <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                 <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right">
-                    <Button Content="Guardar" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
-                    <Button Content="Eliminar" Style="{StaticResource BtnRojo}" Click="Eliminar_Click" ToolTip="Eliminar este alojamiento (se pedirá confirmación)"/>
-                    <Button Content="Cancelar" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
+                    <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
+                    <Button Content="ELIMINAR" Style="{StaticResource BtnRojo}" Click="Eliminar_Click" ToolTip="Eliminar este alojamiento (se pedirá confirmación)"/>
+                    <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
                 </WrapPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
-                        <Border BorderBrush="Black" BorderThickness="1" Height="150" Background="{DynamicResource PanelBg}">
+
+                        <GroupBox Header="🖼 FOTO" Margin="0,0,0,8" Padding="6">
+                            <StackPanel>
+                                <!-- Si el alojamiento no tiene foto, el marco no aparece; solo quedan los botones -->
+                                <Border x:Name="bdImgAloj" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Height="150" ClipToBounds="True"
+                                        Background="{DynamicResource PanelBg}" Visibility="Collapsed" ToolTip="Foto del alojamiento: añade, cambia o quita la imagen">
+                                    <Image x:Name="imgAloj" Stretch="UniformToFill"/>
+                                </Border>
+                                <WrapPanel Margin="0,2,0,0">
+                                    <Button x:Name="btnFotoAnadir" Content="➕ Añadir foto" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoAnadir_Click"
+                                            ToolTip="Añadir una foto al alojamiento (solo si todavía no tiene)"/>
+                                    <Button x:Name="btnFotoCambiar" Content="🔄 Cambiar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoCambiar_Click"
+                                            ToolTip="Sustituir la foto del alojamiento por otra"/>
+                                    <Button x:Name="btnFotoQuitar" Content="🗑 Quitar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoQuitar_Click"
+                                            ToolTip="Quitar la foto del alojamiento"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="🏕 DATOS GENERALES" Margin="0,0,0,8" Padding="6">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,6,0">
+                                        <TextBlock Text="NOMBRE" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <TextBox x:Name="txtNombre"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="TIPO" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <ComboBox x:Name="cmbTipo" SelectionChanged="cmbTipo_SelectionChanged"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="TAMAÑO (m²)" Style="{StaticResource Lbl}"/>
+                                <local:NumeroBox x:Name="nbM2" Tipo="Superficie" Width="130" HorizontalAlignment="Left" Minimo="1" Maximo="500" Paso="1" Decimales="0"/>
+                                <TextBlock Text="DESCRIPCIÓN" Style="{StaticResource Lbl}"/>
+                                <TextBox x:Name="txtDesc" Height="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="🧹 ESTADO Y LIMPIEZA" Margin="0,0,0,8" Padding="6">
                             <Grid>
-                                <Image x:Name="imgAloj" Stretch="UniformToFill"/>
-                                <StackPanel x:Name="pnlSinImg" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="🖼" FontSize="36" HorizontalAlignment="Center" FontFamily="Segoe UI Emoji" Foreground="{DynamicResource MutedBrush}"/>
-                                    <TextBlock Text="Sin imagen" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
-                                </StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="lblEstado" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <Button x:Name="btnEstado" Grid.Column="1" Content="CAMBIAR ESTADO" Style="{StaticResource BtnAzul}" Click="CambiarEstado_Click" ToolTip="Cambiar estado del alojamiento"/>
+                                <TextBlock x:Name="lblLimpio" Grid.Row="1" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <Button Grid.Row="1" Grid.Column="1" Content="SOLICITAR LIMPIEZA" Style="{StaticResource BtnAzul}" Click="Limpieza_Click" ToolTip="Solicitar limpieza del alojamiento"/>
                             </Grid>
-                        </Border>
-                        <WrapPanel Margin="0,2,0,4">
-                            <Button x:Name="btnFotoAnadir" Content="➕ Añadir foto" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoAnadir_Click"
-                                    ToolTip="Añadir una foto al alojamiento (solo si todavía no tiene)"/>
-                            <Button x:Name="btnFotoCambiar" Content="🔄 Cambiar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoCambiar_Click"
-                                    ToolTip="Sustituir la foto del alojamiento por otra"/>
-                            <Button x:Name="btnFotoQuitar" Content="🗑 Quitar" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,6,3" Click="FotoQuitar_Click"
-                                    ToolTip="Quitar la foto del alojamiento"/>
-                        </WrapPanel>
+                        </GroupBox>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,6,0">
-                                <TextBlock Text="NOMBRE" Style="{StaticResource Lbl}"/>
-                                <TextBox x:Name="txtNombre"/>
+                        <GroupBox Header="🛏 CAPACIDAD Y EQUIPAMIENTO" Margin="0,0,0,8" Padding="6">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,6,0">
+                                        <TextBlock Text="CAPAC. MÁX. PERSONAS" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <local:NumeroBox x:Name="nbCap" Minimo="1" Maximo="50" Paso="1" Decimales="0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="PERSONAS ALOJADAS" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <local:NumeroBox x:Name="nbPers" Minimo="0" Maximo="50" Paso="1" Decimales="0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="EQUIPAMIENTO" Style="{StaticResource Lbl}"/>
+                                <WrapPanel>
+                                    <CheckBox x:Name="chkWifi" Content="Wi-Fi" Margin="0,0,14,0"/>
+                                    <CheckBox x:Name="chkAire" Content="A/C" Margin="0,0,14,0" ToolTip="Aire acondicionado"/>
+                                    <CheckBox x:Name="chkLav" Content="Lavadora" Margin="0,0,14,0"/>
+                                    <CheckBox x:Name="chkTv" Content="TV" Margin="0,0,14,0"/>
+                                    <CheckBox x:Name="chkMasc" Content="Admite mascotas"/>
+                                </WrapPanel>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                                <TextBlock Text="TIPO" Style="{StaticResource Lbl}"/>
-                                <ComboBox x:Name="cmbTipo" SelectionChanged="cmbTipo_SelectionChanged"/>
-                            </StackPanel>
-                        </Grid>
+                        </GroupBox>
 
-                        <Grid Margin="0,10,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition/>
-                                <RowDefinition/>
-                            </Grid.RowDefinitions>
-                            <TextBlock x:Name="lblEstado" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <Button x:Name="btnEstado" Grid.Column="1" Content="CAMBIAR ESTADO" Style="{StaticResource BtnAzul}" Click="CambiarEstado_Click" ToolTip="Cambiar estado del alojamiento"/>
-                            <TextBlock x:Name="lblLimpio" Grid.Row="1" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <Button Grid.Row="1" Grid.Column="1" Content="SOLICITAR LIMPIEZA" Style="{StaticResource BtnAzul}" Click="Limpieza_Click" ToolTip="Solicitar limpieza del alojamiento"/>
-                        </Grid>
+                        <GroupBox Header="🏷 TARIFAS" Margin="0,0,0,8" Padding="6">
+                            <StackPanel>
+                                <TextBlock Text="PRECIO POR NOCHE (€)" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,6,0">
+                                        <TextBlock Text="Baja" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <local:NumeroBox x:Name="nbPrecioBaja" Tipo="Dinero" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Temporada baja: de noviembre a marzo"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="3,0">
+                                        <TextBlock Text="Media" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <local:NumeroBox x:Name="nbPrecioMedia" Tipo="Dinero" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Temporada media: abril a junio y septiembre a octubre"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                        <TextBlock Text="Alta" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                                        <local:NumeroBox x:Name="nbPrecioAlta" Tipo="Dinero" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Temporada alta: julio y agosto"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,6,0">
-                                <TextBlock Text="CAPAC. MÁX. PERSONAS" Style="{StaticResource Lbl}"/>
-                                <local:NumeroBox x:Name="nbCap" Minimo="1" Maximo="50" Paso="1" Decimales="0"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                                <TextBlock Text="PERSONAS ALOJADAS" Style="{StaticResource Lbl}"/>
-                                <local:NumeroBox x:Name="nbPers" Minimo="0" Maximo="50" Paso="1" Decimales="0"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Text="PRECIO POR NOCHE (€) SEGÚN TEMPORADA" Style="{StaticResource Lbl}"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,6,0">
-                                <TextBlock Text="Baja" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                <local:NumeroBox x:Name="nbPrecioBaja" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Temporada baja: de noviembre a marzo"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="3,0">
-                                <TextBlock Text="Media" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                <local:NumeroBox x:Name="nbPrecioMedia" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Temporada media: abril a junio y septiembre a octubre"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="6,0,0,0">
-                                <TextBlock Text="Alta" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                <local:NumeroBox x:Name="nbPrecioAlta" Minimo="0" Maximo="100000" Paso="5" Decimales="2" ToolTip="Temporada alta: julio y agosto"/>
-                            </StackPanel>
-                        </Grid>
-                        <TextBlock Text="TAMAÑO (m²)" Style="{StaticResource Lbl}"/>
-                        <local:NumeroBox x:Name="nbM2" Width="130" HorizontalAlignment="Left" Minimo="1" Maximo="500" Paso="1" Decimales="0"/>
-
-                        <TextBlock Text="EQUIPAMIENTO" Style="{StaticResource Lbl}"/>
-                        <WrapPanel>
-                            <CheckBox x:Name="chkWifi" Content="Wi-Fi" Margin="0,0,14,0"/>
-                            <CheckBox x:Name="chkAire" Content="A/C" Margin="0,0,14,0" ToolTip="Aire acondicionado"/>
-                            <CheckBox x:Name="chkLav" Content="Lavadora" Margin="0,0,14,0"/>
-                            <CheckBox x:Name="chkTv" Content="TV" Margin="0,0,14,0"/>
-                            <CheckBox x:Name="chkMasc" Content="Admite mascotas"/>
-                        </WrapPanel>
-
-                        <GroupBox Header="📍 UBICACIÓN EN EL CAMPING" Margin="0,10,0,0" Padding="6">
+                        <GroupBox Header="📍 UBICACIÓN EN EL CAMPING" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
                                 <TextBlock Text="ZONA O REFERENCIA" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
                                 <TextBox x:Name="txtUbicacion" ToolTip="Indica la zona o un punto de referencia. Ej.: junto a la piscina"/>
@@ -162,9 +179,6 @@
                                 </Grid>
                             </StackPanel>
                         </GroupBox>
-
-                        <TextBlock Text="DESCRIPCIÓN" Style="{StaticResource Lbl}"/>
-                        <TextBox x:Name="txtDesc" Height="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

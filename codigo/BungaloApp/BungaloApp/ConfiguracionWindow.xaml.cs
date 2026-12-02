@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Diagnostics;
 using System.Media;
 using System.Windows;
@@ -13,6 +14,11 @@ namespace BungaloApp
         private readonly string temaOriginal = AppSettings.Tema;
         private readonly double tamanoOriginal = AppSettings.TamanoTexto;
         private readonly bool contrasteOriginal = AppSettings.AltoContraste;
+        // Estado de todos los ajustes al abrir la ventana: «Cancelar» los deshace todos (no solo el tema)
+        private readonly string daltonicoOriginal = AppSettings.ModoDaltonico, zonaOriginal = AppSettings.ZonaHoraria,
+                                calOriginal = AppSettings.FormatoCalendario, horaOriginal = AppSettings.FormatoHora,
+                                monedaOriginal = AppSettings.Moneda, medidasOriginal = AppSettings.Medidas,
+                                decimalOriginal = AppSettings.SeparadorDecimal;
 
         public ConfiguracionWindow(int pestana = 0)
         {
@@ -26,7 +32,7 @@ namespace BungaloApp
 
             Llenar(cmbCierre, new[] { "5 mins", "10 mins", "15 mins", "30 mins", "60 mins" }, AppSettings.CierreSesionMin + " mins");
             Llenar(cmbDaltonico, new[] { "Desactivado", "Protanopia", "Deuteranopia", "Tritanopia" }, AppSettings.ModoDaltonico);
-            Llenar(cmbHuso, new[] { "UTC+0 (Londres)", "UTC+1 (Europa/Madrid)", "UTC+2 (Atenas)" }, AppSettings.ZonaHoraria);
+            Llenar(cmbHuso, Fmt.NombresZonas().ToArray(), AppSettings.ZonaHoraria);      // todos los husos horarios del sistema
             Llenar(cmbCal, new[] { "dd/mm/aaaa", "mm/dd/aaaa", "aaaa-mm-dd" }, AppSettings.FormatoCalendario);
             Llenar(cmbHora, new[] { "24 horas", "12 AM/PM" }, AppSettings.FormatoHora);
             Llenar(cmbMoneda, new[] { "Euro (€)", "Dólar ($)", "Libra (£)" }, AppSettings.Moneda);
@@ -65,6 +71,31 @@ namespace BungaloApp
         {
             lblUsuario.Text = Loc.T("rawCurrentUser") + " " + AppSettings.Usuario;
             lblEmail.Text = Loc.T("rawEmailLabel") + " " + AppSettings.Email;
+            if (txtEjemplo != null) txtEjemplo.Text = Fmt.Ejemplo();
+        }
+
+        // Vista previa en vivo: se prueban los formatos que hay elegidos en los desplegables sin aplicarlos todavía
+        private void Preview_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (txtEjemplo == null || cmbHuso.SelectedItem == null || cmbCal.SelectedItem == null || cmbHora.SelectedItem == null
+                || cmbMoneda.SelectedItem == null || cmbMedidas.SelectedItem == null || cmbDecimal.SelectedItem == null) return;
+            string z = AppSettings.ZonaHoraria, c = AppSettings.FormatoCalendario, h = AppSettings.FormatoHora,
+                   m = AppSettings.Moneda, u = AppSettings.Medidas, d = AppSettings.SeparadorDecimal;
+            try
+            {
+                AppSettings.ZonaHoraria = (string)cmbHuso.SelectedItem;
+                AppSettings.FormatoCalendario = (string)cmbCal.SelectedItem;
+                AppSettings.FormatoHora = (string)cmbHora.SelectedItem;
+                AppSettings.Moneda = (string)cmbMoneda.SelectedItem;
+                AppSettings.Medidas = (string)cmbMedidas.SelectedItem;
+                AppSettings.SeparadorDecimal = (string)cmbDecimal.SelectedItem;
+                txtEjemplo.Text = Fmt.Ejemplo();
+            }
+            finally
+            {
+                AppSettings.ZonaHoraria = z; AppSettings.FormatoCalendario = c; AppSettings.FormatoHora = h;
+                AppSettings.Moneda = m; AppSettings.Medidas = u; AppSettings.SeparadorDecimal = d;
+            }
         }
 
         private static void Llenar(ComboBox c, string[] items, string seleccion)
@@ -117,6 +148,7 @@ namespace BungaloApp
         private void MostrarOk()
         {
             txtOk.Text = "✔ " + Loc.T("cfgAplicada");
+            txtOk.Foreground = Paleta.TextoSobre(Paleta.Ok);
             bdOk.Visibility = Visibility.Visible;
             Util.Fade(bdOk, 0, 1, 250);
             okTimer.Stop();
@@ -144,6 +176,13 @@ namespace BungaloApp
             AppSettings.Tema = temaOriginal;
             AppSettings.TamanoTexto = tamanoOriginal;
             AppSettings.AltoContraste = contrasteOriginal;
+            AppSettings.ModoDaltonico = daltonicoOriginal;
+            AppSettings.ZonaHoraria = zonaOriginal;
+            AppSettings.FormatoCalendario = calOriginal;
+            AppSettings.FormatoHora = horaOriginal;
+            AppSettings.Moneda = monedaOriginal;
+            AppSettings.Medidas = medidasOriginal;
+            AppSettings.SeparadorDecimal = decimalOriginal;
             AppSettings.Aplicar();
             Close();
         }

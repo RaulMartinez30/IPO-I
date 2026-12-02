@@ -12,14 +12,17 @@
         <Border Grid.Column="0" Style="{StaticResource Card}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="GESTIÓN DE PERSONAL" Style="{StaticResource H2}"/>
-                <Grid DockPanel.Dock="Top" Margin="0,6">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="txtBuscar" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre o especialidad del empleado" TextChanged="Filtro_Changed"/>
-                    <ComboBox x:Name="cmbFiltroEstado" Grid.Column="1" Width="120" Margin="6,0,0,0" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado del empleado"/>
-                </Grid>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,8">
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="BUSCAR" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                        <TextBox x:Name="txtBuscar" Width="260" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre o especialidad del empleado" TextChanged="Filtro_Changed"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="ESTADO" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
+                        <ComboBox x:Name="cmbFiltroEstado" Width="140" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado del empleado"/>
+                    </StackPanel>
+                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="8,2" Click="LimpiarFiltros_Click" ToolTip="Vaciar la búsqueda y los filtros"/>
+                </WrapPanel>
                 <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -59,6 +62,8 @@
                 </WrapPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
+                        <GroupBox Header="👤 DATOS PERSONALES" Margin="0,0,0,8" Padding="6">
+                        <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <StackPanel>
                                 <Border Width="90" Height="90" CornerRadius="45" Background="#90A4AE" BorderBrush="Black" BorderThickness="2">
@@ -94,7 +99,11 @@
                                 <TextBox x:Name="txtEmail"/>
                             </StackPanel>
                         </Grid>
+                        </StackPanel>
+                        </GroupBox>
 
+                        <GroupBox Header="🌐 IDIOMAS Y ESPECIALIDADES" Margin="0,0,0,8" Padding="6">
+                        <StackPanel>
                         <TextBlock Text="IDIOMA PRINCIPAL" Style="{StaticResource Lbl}"/>
                         <ComboBox x:Name="cmbIdiomaPrincipal" Width="230" HorizontalAlignment="Left" DisplayMemberPath="Value" SelectedValuePath="Key"
                                   SelectionChanged="IdiomaPrincipal_Changed" ToolTip="Idioma principal del empleado"/>
@@ -107,11 +116,17 @@
                         <WrapPanel x:Name="pnlEspecialidades" Margin="0,2,0,0"/>
                         <Button x:Name="btnAddEsp" Content="＋ Añadir especialidad" Style="{StaticResource BtnGris}" Padding="8,2" Margin="0,3,0,3"
                                 HorizontalAlignment="Left" Click="AddEsp_Click" ToolTip="Añadir una especialidad (hasta 2)"/>
+                        </StackPanel>
+                        </GroupBox>
 
+                        <GroupBox Header="📅 DISPONIBILIDAD Y FORMACIÓN" Margin="0,0,0,8" Padding="6">
+                        <StackPanel>
                         <TextBlock Text="DISPONIBILIDAD" Style="{StaticResource Lbl}"/>
                         <WrapPanel x:Name="pnlDias" Margin="0,2,0,0" ToolTip="Días de la semana en los que el empleado puede trabajar"/>
                         <TextBlock Text="FORMACIÓN Y TITULACIÓN" Style="{StaticResource Lbl}"/>
                         <TextBox x:Name="txtFormacion" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                        </StackPanel>
+                        </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

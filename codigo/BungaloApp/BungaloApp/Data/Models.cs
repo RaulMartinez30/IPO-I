@@ -26,9 +26,9 @@ namespace BungaloApp
 
         public string IdCliente { get { return Id + " - " + Cliente; } }
         public int Noches { get { return Math.Max(1, (FechaSalida.Date - FechaEntrada.Date).Days); } }
-        public string PrecioTotalTxt { get { return Precio.ToString("0.##") + " €"; } }
-        public string PrecioNocheTxt { get { return (Precio / Noches).ToString("0.##") + " €"; } }
-        public string FechaEntradaTxt { get { return FechaEntrada.ToString("dd/MM/yy"); } }
+        public string PrecioTotalTxt { get { return Fmt.Dinero(Precio); } }
+        public string PrecioNocheTxt { get { return Fmt.Dinero(Precio / Noches); } }
+        public string FechaEntradaTxt { get { return Fmt.Fecha(FechaEntrada, true); } }
         public string Aviso { get { return Estado == "Eliminada" ? Loc.Translate("(Desaparece en 2 días)") : ""; } }
         public string EstadoLoc { get { return Loc.Translate(Estado); } }
     }
@@ -112,8 +112,12 @@ namespace BungaloApp
         public string Descripcion { get; set; }
 
         public bool SinMonitor { get { return string.IsNullOrWhiteSpace(Monitor) || Monitor == "Sin asignar"; } }
-        public string FechaTxt { get { return Fecha.ToString("dd/MM/yy"); } }
-        public string DiaHora { get { return Fecha.ToString("dd/MM/yyyy") + " " + Hora; } }
+        public string FechaTxt { get { return Fmt.Fecha(Fecha, true); } }
+        public string HoraTxt { get { return Fmt.Hora(Hora); } }
+        public string DiaHora { get { return Fmt.Fecha(Fecha) + " " + Fmt.Hora(Hora); } }
+
+        /// <summary>Identifica una actividad (no tiene Id): se usa para llegar a ella desde el panel de control.</summary>
+        public static string Clave(Actividad a) { return a.Fecha.ToString("yyyyMMdd") + "|" + a.Hora + "|" + a.Nombre; }
         public string MonitorTxt { get { return SinMonitor ? "(" + Loc.Translate("Sin asignar") + ")" : "(" + Monitor + ")"; } }
         public string MonitorLoc { get { return SinMonitor ? Loc.Translate("Sin asignar") : Monitor; } }
         public string NombreLoc { get { return Loc.Translate(Nombre); } }
@@ -143,9 +147,9 @@ namespace BungaloApp
         {
             get
             {
-                if (SinMonitor || Inscritos < CupoMin) return "#F59E0B";
-                if (Inscritos >= CupoMax) return "#D32F2F";
-                return "#2E9E4F";
+                if (SinMonitor || Inscritos < CupoMin) return Paleta.Aviso;
+                if (Inscritos >= CupoMax) return Paleta.Malo;
+                return Paleta.Ok;
             }
         }
     }
@@ -166,9 +170,17 @@ namespace BungaloApp
 
         public string NombreCompleto { get { return Nombre + " " + Apellidos; } }
         public string Contacto { get { return Telefono + "\n" + Email; } }
-        public string EstadoTxt { get { return "● " + Loc.TranslateEmp(Estado); } }
+        public string EstadoTxt
+        {
+            get
+            {
+                // con modo daltónico se usa ✔ / ✖ en lugar del mismo círculo en dos colores
+                string simbolo = Paleta.Simbolos ? (Estado == "Activo" ? "✔ " : "✖ ") : "● ";
+                return simbolo + Loc.TranslateEmp(Estado);
+            }
+        }
         public string EspecialidadLoc { get { return Loc.Translate(Especialidad); } }
-        public string EstadoColor { get { return Estado == "Activo" ? "#2E9E4F" : "#D32F2F"; } }
+        public string EstadoColor { get { return Estado == "Activo" ? Paleta.Ok : Paleta.Malo; } }
         public string Iniciales
         {
             get

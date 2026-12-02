@@ -25,7 +25,7 @@
                         <TextBlock Text="MONITOR" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
                         <ComboBox x:Name="cmbFiltroMonitor" Width="150" SelectionChanged="Filtro_Changed" ToolTip="Mostrar solo las actividades de un monitor"/>
                     </StackPanel>
-                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Padding="8,2" Click="LimpiarFiltros_Click"/>
+                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="8,2" Click="LimpiarFiltros_Click" ToolTip="Vaciar la búsqueda y los filtros"/>
                 </WrapPanel>
                 <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>
@@ -59,12 +59,14 @@
                 <TextBlock DockPanel.Dock="Top" Text="DETALLES DE LA ACTIVIDAD" Style="{StaticResource H2}"/>
                 <local:EstadoForm x:Name="estadoForm" DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                 <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right">
-                    <Button Content="Guardar" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
-                    <Button Content="Eliminar" Style="{StaticResource BtnRojo}" Click="Eliminar_Click" ToolTip="Eliminar esta actividad (se pedirá confirmación)"/>
-                    <Button Content="Cancelar" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
+                    <Button Content="GUARDAR" Style="{StaticResource BtnAzul}" Click="Guardar_Click"/>
+                    <Button Content="ELIMINAR" Style="{StaticResource BtnRojo}" Click="Eliminar_Click" ToolTip="Eliminar esta actividad (se pedirá confirmación)"/>
+                    <Button Content="CANCELAR" Style="{StaticResource BtnGris}" Click="Cancelar_Click" ToolTip="Descartar los cambios y dejar el formulario vacío"/>
                 </WrapPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="pnlForm" Margin="0,0,6,0">
+                        <GroupBox Header="🥾 DATOS DE LA ACTIVIDAD" Margin="0,0,0,8" Padding="6">
+                        <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -95,8 +97,10 @@
                                 </Grid>
                             </StackPanel>
                         </Grid>
+                        </StackPanel>
+                        </GroupBox>
 
-                        <GroupBox Header="Datos técnicos" Margin="0,10,0,0" Padding="6">
+                        <GroupBox Header="⚙ DATOS TÉCNICOS" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
                                 <TextBlock Text="DESTINATARIOS:" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
                                 <StackPanel Orientation="Horizontal">
@@ -150,16 +154,16 @@
                             </StackPanel>
                         </GroupBox>
 
-                        <GroupBox Header="Detalles avanzados" Margin="0,10,0,0" Padding="6">
+                        <GroupBox Header="🏷 DETALLES AVANZADOS" Margin="0,0,0,8" Padding="6">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <StackPanel Margin="0,0,12,0">
                                         <TextBlock Text="PRECIO/HORA (€)" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                                        <local:NumeroBox x:Name="nbPrecioHora" Width="110" Minimo="0" Maximo="1000" Paso="5" Decimales="2"/>
+                                        <local:NumeroBox x:Name="nbPrecioHora" Tipo="Dinero" Width="110" Minimo="0" Maximo="1000" Paso="5" Decimales="2"/>
                                     </StackPanel>
                                     <StackPanel>
                                         <TextBlock Text="PRECIO/MES (€)" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                                        <local:NumeroBox x:Name="nbPrecioMes" Width="110" Minimo="0" Maximo="10000" Paso="10" Decimales="2" ToolTip="Precio si se contrata el mes completo"/>
+                                        <local:NumeroBox x:Name="nbPrecioMes" Tipo="Dinero" Width="110" Minimo="0" Maximo="10000" Paso="10" Decimales="2" ToolTip="Precio si se contrata el mes completo"/>
                                     </StackPanel>
                                 </StackPanel>
                                 <TextBlock Text="CONSIDERACIONES:" Style="{StaticResource Lbl}"/>
@@ -167,10 +171,14 @@
                             </StackPanel>
                         </GroupBox>
 
-                        <TextBlock Text="🎒 MATERIAL NECESARIO" Style="{StaticResource Lbl}" Margin="0,10,0,2"/>
+                        <GroupBox Header="📝 DESCRIPCIÓN Y MATERIAL" Margin="0,0,0,8" Padding="6">
+                            <StackPanel>
+                        <TextBlock Text="🎒 MATERIAL NECESARIO" Style="{StaticResource Lbl}"/>
                         <TextBox x:Name="txtMaterial" Height="55" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                         <TextBlock Text="📝 DESCRIPCIÓN DE LA ACTIVIDAD" Style="{StaticResource Lbl}"/>
                         <TextBox x:Name="txtDescripcion" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                            </StackPanel>
+                        </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

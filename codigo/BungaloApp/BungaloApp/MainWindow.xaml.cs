@@ -16,6 +16,7 @@ namespace BungaloApp
         private string actual = "panel";
         private bool suprimir;
         private DateTime ultimaActividad = DateTime.Now;
+        private readonly DateTime inicioSesion = DateTime.Now;
         private readonly DispatcherTimer timer = new DispatcherTimer();
         private readonly DispatcherTimer toastTimer = new DispatcherTimer();
 
@@ -40,14 +41,29 @@ namespace BungaloApp
             timer.Tick += Timer_Tick;
             toastTimer.Tick += ToastTimer_Tick;
             timer.Start();
-            Closed += (s, e) => { timer.Stop(); toastTimer.Stop(); InputManager.Current.PreProcessInput -= ActividadGlobal; };
+            AppSettings.IdiomaChanged += PrefsCambiadas;
+            Closed += (s, e) =>
+            {
+                timer.Stop(); toastTimer.Stop();
+                InputManager.Current.PreProcessInput -= ActividadGlobal;
+                AppSettings.IdiomaChanged -= PrefsCambiadas;
+            };
+        }
+
+        // Al aplicar los ajustes (formatos, zona horaria, idioma...) se repinta la cabecera
+        private void PrefsCambiadas(object sender, EventArgs e)
+        {
+            ConstruirTextos();
         }
 
         // ---------- Textos y navegación ----------
 
         private void ConstruirTextos()
         {
-            txtUltimoAcceso.Text = Loc.T("ultimo") + ": " + DateTime.Now.ToString("dd/MM/yyyy | HH:mm") + "h";
+            // Fecha y hora según el formato y la zona horaria elegidos en Ajustes
+            DateTime acceso = Fmt.EnZona(inicioSesion);
+            txtUltimoAcceso.Text = Loc.T("ultimo") + ": " + Fmt.Fecha(acceso) + " | " + Fmt.Hora(acceso)
+                                   + (Fmt.Hora24 ? "h" : "") + "  (" + Fmt.OffsetTxt() + ")";
             // El botón de idioma muestra la bandera del idioma actual (si no hubiera imagen, el texto ES/EN)
             var bandera = Util.Bandera(AppSettings.Idioma);
             if (bandera != null)
@@ -124,6 +140,7 @@ namespace BungaloApp
                 default: clave = "panel"; vista = new DashboardView(); break;
             }
             contenido.Content = vista;
+            Fmt.RefrescarDatePickers(vista);      // las fechas se escriben según el formato elegido
             actual = clave;
             MarcarNav(clave);
             ActualizarAvisos();
@@ -165,7 +182,9 @@ namespace BungaloApp
         public void MostrarToast(string mensaje, bool error = false)
         {
             txtToast.Text = mensaje;
-            toast.Background = new SolidColorBrush(error ? Color.FromRgb(0xD3, 0x2F, 0x2F) : Color.FromRgb(0x2E, 0x9E, 0x4F));
+            string colorAviso = error ? Paleta.Malo : Paleta.Ok;     // cambia con el modo daltónico
+            toast.Background = new SolidColorBrush(Paleta.Col(colorAviso));
+            txtToast.Foreground = Paleta.TextoSobre(colorAviso);
             toast.Visibility = Visibility.Visible;
             toast.BeginAnimation(OpacityProperty, null);
             toastDesp.BeginAnimation(TranslateTransform.YProperty, null);

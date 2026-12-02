@@ -15,7 +15,10 @@ namespace BungaloApp
         private bool cargando;
         private string[] dias;
         private double[] entradas, libres, ocupacion, personal;
-        private static readonly string[] colores = { "#1A73E8", "#E53935", "#43A047", "#FB8C00" };
+        private static readonly string[] coloresNormal = { "#1A73E8", "#E53935", "#43A047", "#FB8C00" };
+        // Paleta Okabe-Ito: azul, naranja, celeste y púrpura se distinguen con cualquier tipo de daltonismo
+        private static readonly string[] coloresDaltonico = { "#0072B2", "#E69F00", "#56B4E9", "#CC79A7" };
+        private static string[] colores { get { return AppSettings.ModoDaltonico == "Desactivado" ? coloresNormal : coloresDaltonico; } }
 
         public GraficasWindow()
         {
@@ -68,7 +71,7 @@ namespace BungaloApp
             for (int i = 0; i < n; i++)
             {
                 DateTime f = d.AddDays(i);
-                dias[i] = f.ToString("dd/MM");
+                dias[i] = Fmt.DiaMes(f);
                 entradas[i] = Pseudo(f, 1, 5, 15);
                 libres[i] = Pseudo(f, 2, 15, 30);
                 ocupacion[i] = Pseudo(f, 3, 70, 95);

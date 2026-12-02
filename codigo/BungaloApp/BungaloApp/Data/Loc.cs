@@ -447,7 +447,7 @@ namespace BungaloApp
             { "capSinAloj", new[]{ "Elige un alojamiento para ver su capacidad", "Choose an accommodation to see its capacity" } },
             { "ocupAjustados", new[]{ "Ocupantes ajustados a la capacidad del alojamiento ({0}).", "Occupants adjusted to the accommodation capacity ({0})." } },
             { "vMascotaNo", new[]{ "Este alojamiento no admite mascotas.", "This accommodation does not allow pets." } },
-            { "precioRec", new[]{ "Recomendado: {0} €  ·  {1}", "Recommended: {0} €  ·  {1}" } },
+            { "precioRec", new[]{ "Recomendado: {0}  ·  {1}", "Recommended: {0}  ·  {1}" } },
             { "precioDet", new[]{ "{0} noche(s) · temporada {1}", "{0} night(s) · {1} season" } },
             { "precioSinAloj", new[]{ "Elige alojamiento y fechas para ver el precio recomendado", "Choose accommodation and dates to see the recommended price" } },
             { "hdPrecioNoche", new[]{ "PRECIO/NOCHE", "PRICE/NIGHT" } },
@@ -456,6 +456,9 @@ namespace BungaloApp
             { "inscDest", new[]{ "Esta actividad no admite ese tipo de asistentes.", "This activity does not accept that type of attendee." } },
             { "vInscCupo", new[]{ "El cupo máximo no puede ser menor que los inscritos actuales ({0}).", "The maximum cannot be lower than the current enrolments ({0})." } },
             { "plazasLibres", new[]{ "Plazas libres: {0}", "Free places: {0}" } },
+            { "phBuscarReserva", new[]{ "Buscar por ID, cliente o alojamiento (ej. B101)", "Search by ID, client or accommodation (e.g. B101)" } },
+            { "phBuscarPersonal", new[]{ "Buscar por nombre o especialidad", "Search by name or specialty" } },
+            { "lblVistaPrevia", new[]{ "Así se verá", "Preview" } },
             { "phConsid", new[]{ "Restricciones, nivel físico, edad mínima…", "Restrictions, fitness level, minimum age…" } },
             { "phMaterial", new[]{ "Material que debe traer cada asistente", "Equipment each attendee must bring" } },
             { "phDescr", new[]{ "Describe en qué consiste la actividad", "Describe what the activity involves" } },
@@ -604,7 +607,7 @@ namespace BungaloApp
             "Añadir un bebé", "Add a baby",
             "Día de llegada del cliente", "Client's arrival day",
             "Día de salida (no puede ser anterior a la entrada)", "Departure day (cannot be before the arrival)",
-            "Importe total de la estancia en euros", "Total price of the stay in euros",
+            "Importe total de la estancia", "Total price of the stay",
             "Reserva confirmada por el cliente", "Booking confirmed by the client",
             "Pendiente de confirmar con el cliente", "Waiting for the client's confirmation",
             "La reserva desaparecerá de la lista en 2 días", "The booking will disappear from the list in 2 days",
@@ -775,6 +778,31 @@ namespace BungaloApp
             "Poner el precio recomendado", "Use the recommended price",
             "Filtra los alojamientos por su estado", "Filter accommodation by status",
             "Foto del alojamiento: añade, cambia o quita la imagen", "Accommodation photo: add, change or remove the image",
+            "BUSCAR", "SEARCH",
+            "Así se verá", "Preview",
+            "Buscar por nombre de cliente, ID de reserva o alojamiento (ej. B101)", "Search by client name, booking ID or accommodation (e.g. B101)",
+            "Buscar por nombre o especialidad del empleado", "Search by employee name or specialty",
+            "Vaciar la búsqueda y los filtros", "Clear the search and the filters",
+            "📅 DETALLES DE LA RESERVA", "📅 BOOKING DETAILS",
+            "🖼 FOTO", "🖼 PHOTO",
+            "🏕 DATOS GENERALES", "🏕 GENERAL DATA",
+            "🧹 ESTADO Y LIMPIEZA", "🧹 STATUS AND CLEANING",
+            "🛏 CAPACIDAD Y EQUIPAMIENTO", "🛏 CAPACITY AND EQUIPMENT",
+            "🏷 TARIFAS", "🏷 RATES",
+            "🥾 DATOS DE LA ACTIVIDAD", "🥾 ACTIVITY DETAILS",
+            "⚙ DATOS TÉCNICOS", "⚙ TECHNICAL DATA",
+            "🏷 DETALLES AVANZADOS", "🏷 ADVANCED DETAILS",
+            "📝 DESCRIPCIÓN Y MATERIAL", "📝 DESCRIPTION AND EQUIPMENT",
+            "👤 DATOS PERSONALES", "👤 PERSONAL DATA",
+            "🌐 IDIOMAS Y ESPECIALIDADES", "🌐 LANGUAGES AND SPECIALTIES",
+            "📅 DISPONIBILIDAD Y FORMACIÓN", "📅 AVAILABILITY AND TRAINING",
+            "PRECIO POR NOCHE (€)", "PRICE PER NIGHT (€)",
+            "BAJA", "LOW",
+            "MEDIA", "MEDIUM",
+            "ALTA", "HIGH",
+            "Hora de entrada", "Check-in time",
+            "Ejemplo con los formatos elegidos", "Example with the chosen formats",
+            "Las tasas de cambio son orientativas", "Exchange rates are approximate",
             "CLIENTE", "CLIENT"
         };
 
@@ -786,6 +814,11 @@ namespace BungaloApp
             toEs = new Dictionary<string, string>();
             foreach (string[] v in d.Values) Add(v[0], v[1]);
             for (int i = 0; i + 1 < lit.Length; i += 2) Add(lit[i], lit[i + 1]);
+
+            // Las etiquetas de los formularios se muestran en MAYÚSCULAS: también hay que saber traducir esa versión.
+            // Se añaden al final para que nunca pisen a un texto que ya existía tal cual.
+            foreach (string[] v in d.Values) Add(v[0].ToUpperInvariant(), v[1].ToUpperInvariant());
+            for (int i = 0; i + 1 < lit.Length; i += 2) Add(lit[i].ToUpperInvariant(), lit[i + 1].ToUpperInvariant());
         }
 
         private static void Add(string es, string en)
@@ -801,14 +834,52 @@ namespace BungaloApp
         {
             if (string.IsNullOrEmpty(texto)) return texto;
             if (toEn == null) Build();
+
+            // La moneda y la unidad de superficie elegidas en Ajustes aparecen entre paréntesis en algunas etiquetas, p. ej. «PRECIO/HORA (€)».
+            // Se traduce con el símbolo por defecto y después se pone el que corresponde.
+            string simb = Fmt.Simbolo, sup = Fmt.UnidadSup;
+            string t = texto;
+            if (simb != "€") t = t.Replace("(" + simb + ")", "(€)");
+            if (sup != "m²") t = t.Replace("(" + sup + ")", "(m²)").Replace("(" + sup.ToUpperInvariant() + ")", "(m²)");
+
+            string r = TraducirTexto(t);
+            if (simb != "€" && r.Contains("(€)")) r = r.Replace("(€)", "(" + simb + ")");
+            if (sup != "m²" && r.Contains("(m²)")) r = r.Replace("(m²)", "(" + sup + ")");
+            return r;
+        }
+
+        private static string TraducirTexto(string texto)
+        {
+            string r = Buscar(texto);
+            if (r != null) return r;
+            // Las etiquetas llevan «:» al final: se busca el texto sin ellos y se vuelven a poner
+            if (texto.EndsWith(":"))
+            {
+                string r2 = Buscar(texto.Substring(0, texto.Length - 1));
+                if (r2 != null) return r2 + ":";
+            }
+            return texto;
+        }
+
+        // null si el texto no se conoce
+        private static string Buscar(string texto)
+        {
             string r;
             if (EsIngles)
             {
                 if (toEs.ContainsKey(texto) && !toEn.ContainsKey(texto)) return texto; // ya está en inglés
-                return toEn.TryGetValue(texto, out r) ? r : texto;
+                return toEn.TryGetValue(texto, out r) ? r : null;
             }
             if (toEn.ContainsKey(texto)) return texto; // ya está en español
-            return toEs.TryGetValue(texto, out r) ? r : texto;
+            return toEs.TryGetValue(texto, out r) ? r : null;
+        }
+
+        /// <summary>Formato único de las etiquetas de campo en toda la aplicación: MAYÚSCULAS y terminadas en «:».</summary>
+        public static string Etiqueta(string texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto)) return texto;
+            string s = texto.TrimEnd().ToUpperInvariant().Replace("(M²)", "(m²)").Replace("(FT²)", "(ft²)");
+            return s.EndsWith(":") ? s : s + ":";
         }
 
         /// <summary>Devuelve el valor interno (español) de un texto mostrado en cualquier idioma.</summary>
@@ -872,6 +943,13 @@ namespace BungaloApp
             foreach (DependencyObject dep in hijos) Recorrer(dep, visitados);
         }
 
+        // Las etiquetas de campo usan el estilo «Lbl»: todas se escriben igual (mayúsculas y «:» al final)
+        private static bool EsEtiqueta(TextBlock tb)
+        {
+            Style lbl = Application.Current == null ? null : Application.Current.TryFindResource("Lbl") as Style;
+            return lbl != null && ReferenceEquals(tb.Style, lbl);
+        }
+
         private static void Aplicar(DependencyObject o)
         {
             // Los textos enlazados a datos NO se tocan (si no, se perdería el binding)
@@ -880,6 +958,7 @@ namespace BungaloApp
                 && (tb.Inlines.Count == 0 || (tb.Inlines.Count == 1 && tb.Inlines.FirstInline is Run)))
             {
                 string n = Translate(tb.Text);
+                if (EsEtiqueta(tb)) n = Etiqueta(n);
                 if (n != tb.Text) tb.Text = n;
             }
 

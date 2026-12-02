@@ -55,6 +55,13 @@ namespace BungaloApp
             else
             {
                 primera = DataStore.Actividades.OrderBy(a => a.Fecha).ThenBy(a => a.Hora).FirstOrDefault();
+                // Llegada desde el panel de control: se selecciona la actividad que se ha pulsado
+                if (seleccion != null && seleccion.StartsWith("act:"))
+                {
+                    string clave = seleccion.Substring(4);
+                    Actividad pulsada = DataStore.Actividades.FirstOrDefault(a => Actividad.Clave(a) == clave);
+                    if (pulsada != null) primera = pulsada;
+                }
             }
             if (primera != null) { dgAct.SelectedItem = primera; dgAct.ScrollIntoView(primera); }
             else NuevoFormulario();
@@ -101,8 +108,8 @@ namespace BungaloApp
         private void ActualizarEstadoForm()
         {
             if (nuevo) estadoForm.Poner(Loc.T("frmNuevaAct"), "#1A73E8");
-            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), "#E65100");
-            else estadoForm.Poner(Loc.T("frmGuardado"), "#2E9E4F");
+            else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), Paleta.Aviso);
+            else estadoForm.Poner(Loc.T("frmGuardado"), Paleta.Ok);
         }
 
         // Lista cerrada (no se puede escribir texto libre): se muestran traducidos y se guarda el valor en español

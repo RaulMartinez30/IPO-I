@@ -42,13 +42,14 @@ namespace BungaloApp
             lblResumen.Text = Loc.T("resumen");
             lblMapa.Text = Loc.T("mapa");
             lblMapaTitulo.Text = Loc.T("mapaTitulo");
-            lblLibre.Text = Loc.T("libre");
-            lblOcupado.Text = Loc.T("ocupado");
-            lblReservado.Text = Loc.T("reservado");
+            // En modo daltónico / alto contraste cada estado lleva además un símbolo, para no depender solo del color
+            lblLibre.Text = Sim("free") + Loc.T("libre");
+            lblOcupado.Text = Sim("occupied") + Loc.T("ocupado");
+            lblReservado.Text = Sim("reserved") + Loc.T("reservado");
             lblPistaMapa.Text = Loc.T("mapaPista");
             lblProxAct.Text = Loc.T("proxAct");
             btnGraficas.Content = Loc.T("graficas");
-            lblNoDisp.Text = Loc.T("mapNoDisp");
+            lblNoDisp.Text = Sim("unavailable") + Loc.T("mapNoDisp");
 
             // Actualizar headers de DataGrid de forma segura
             if (dgReservas.Columns.Count >= 4)
@@ -82,11 +83,16 @@ namespace BungaloApp
                 .Where(a => a.Fecha >= DateTime.Today).OrderBy(a => a.Fecha).ThenBy(a => a.Hora).Take(6).ToList();
         }
 
-        // Etiqueta pequeña arriba y cifra grande debajo: nunca se corta, aunque el texto sea largo
+        private static string Sim(string estado)
+        {
+            return Paleta.Simbolos ? Paleta.Simbolo(estado) + " " : "";
+        }
+
+        // Etiqueta arriba y cifra grande debajo: nunca se corta, aunque el texto sea largo
         private static void SetKpi(TextBlock tb, string etiqueta, string valor)
         {
             tb.Inlines.Clear();
-            tb.Inlines.Add(new Run(etiqueta) { FontSize = 12, FontWeight = FontWeights.SemiBold });
+            tb.Inlines.Add(new Run(etiqueta) { FontSize = 17, FontWeight = FontWeights.SemiBold });
             tb.Inlines.Add(new LineBreak());
             tb.Inlines.Add(new Run(valor) { FontSize = 28, FontWeight = FontWeights.ExtraBold });
         }
@@ -105,13 +111,15 @@ namespace BungaloApp
         private void dgReservas_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             var w = Window.GetWindow(this) as MainWindow;
-            if (w != null) w.Navegar("reservas");
+            var r = dgReservas.SelectedItem as Reserva;
+            if (w != null) w.Navegar("reservas", r != null ? "id:" + r.Id : null);
         }
 
         private void dgActividades_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             var w = Window.GetWindow(this) as MainWindow;
-            if (w != null) w.Navegar("actividades");
+            var a = dgActividades.SelectedItem as Actividad;
+            if (w != null) w.Navegar("actividades", a != null ? "act:" + Actividad.Clave(a) : null);
         }
     }
 }

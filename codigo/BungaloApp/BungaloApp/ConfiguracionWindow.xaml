@@ -1,13 +1,13 @@
 <Window x:Class="BungaloApp.ConfiguracionWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="CONFIGURACIÓN" Height="520" Width="650" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Title="CONFIGURACIÓN" Height="580" Width="760" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}">
     <DockPanel Margin="8">
         <Grid DockPanel.Dock="Bottom">
             <!-- Confirmación al pulsar Aplicar -->
             <Border x:Name="bdOk" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0" Padding="12,6" CornerRadius="5"
-                    Background="#2E9E4F" BorderBrush="Black" BorderThickness="2" Opacity="0" Visibility="Collapsed">
+                    Background="{DynamicResource ColOk}" BorderBrush="Black" BorderThickness="2" Opacity="0" Visibility="Collapsed">
                 <TextBlock x:Name="txtOk" Foreground="White" FontWeight="Bold"/>
             </Border>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -79,13 +79,19 @@
             <TabItem Header="Preferencias">
                 <ScrollViewer><StackPanel Margin="16">
                     <TextBlock Text="Zona Horaria y Calendario" Style="{StaticResource H2}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Huso horario:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbHuso" Width="200"/></StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Formato de calendario:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbCal" Width="200"/></StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Formato de hora:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbHora" Width="200"/></StackPanel>
+                    <TextBlock Text="Huso horario:" Margin="0,4,0,2"/>
+                    <ComboBox x:Name="cmbHuso" HorizontalAlignment="Left" Width="420" Margin="0,0,0,6" SelectionChanged="Preview_Changed" MaxDropDownHeight="300"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Formato de calendario:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbCal" Width="200" SelectionChanged="Preview_Changed"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Formato de hora:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbHora" Width="200" SelectionChanged="Preview_Changed"/></StackPanel>
                     <TextBlock Text="Moneda y Unidades" Style="{StaticResource H2}" Margin="0,20,0,4"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Moneda del sistema:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbMoneda" Width="200"/></StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Sistema de medidas:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbMedidas" Width="200"/></StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Separador decimal:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbDecimal" Width="200"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Moneda del sistema:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbMoneda" Width="200" SelectionChanged="Preview_Changed"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Sistema de medidas:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbMedidas" Width="200" SelectionChanged="Preview_Changed"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Separador decimal:" Width="160" VerticalAlignment="Center"/><ComboBox x:Name="cmbDecimal" Width="200" SelectionChanged="Preview_Changed"/></StackPanel>
+                    <TextBlock Text="Ejemplo con los formatos elegidos" Style="{StaticResource Lbl}" Margin="0,18,0,4"/>
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,8" Background="{DynamicResource InputBg}">
+                        <TextBlock x:Name="txtEjemplo" TextWrapping="Wrap" Foreground="{DynamicResource InputText}"/>
+                    </Border>
+                    <TextBlock x:Name="lblTasaAviso" Text="Las tasas de cambio son orientativas" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                 </StackPanel></ScrollViewer>
             </TabItem>
 

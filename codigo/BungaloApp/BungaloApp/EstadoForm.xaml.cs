@@ -17,6 +17,7 @@ namespace BungaloApp
         {
             txt.Text = texto;
             bd.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colorHex));
+            txt.Foreground = Paleta.TextoSobre(colorHex);      // texto negro o blanco, el que mejor se lea sobre ese color
             if (ultimo != texto) Util.Fade(bd, 0.35, 1, 220);
             ultimo = texto;
         }

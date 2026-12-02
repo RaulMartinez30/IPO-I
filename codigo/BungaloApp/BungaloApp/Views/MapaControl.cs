@@ -41,21 +41,21 @@ namespace BungaloApp
 
         public MapaControl()
         {
-            Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xEE, 0xF2));
+            SetResourceReference(BackgroundProperty, "PanelBg");
             aviso.Text = Loc.T("mapCargando");
             aviso.HorizontalAlignment = HorizontalAlignment.Center;
             aviso.VerticalAlignment = VerticalAlignment.Center;
             aviso.TextAlignment = TextAlignment.Center;
             aviso.TextWrapping = TextWrapping.Wrap;
             aviso.Margin = new Thickness(16);
-            aviso.Foreground = Brushes.Black;
+            aviso.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
 
             web.Visibility = Visibility.Hidden;   // hasta que el mapa esté listo se ve el texto "Cargando..."
             Children.Add(aviso);
             Children.Add(web);
 
-            Loaded += (s, e) => Iniciar();
-            Unloaded += (s, e) => Liberar();
+            Loaded += (s, e) => { AppSettings.IdiomaChanged -= OnPrefs; AppSettings.IdiomaChanged += OnPrefs; Iniciar(); };
+            Unloaded += (s, e) => { AppSettings.IdiomaChanged -= OnPrefs; Liberar(); };
         }
 
         // ------------------------------------------------------------------ arranque
@@ -170,6 +170,9 @@ namespace BungaloApp
             }
         }
 
+        // Tema, contraste, modo daltónico, moneda... cambian: el mapa se vuelve a pintar con los nuevos colores
+        private void OnPrefs(object sender, EventArgs e) { Actualizar(); }
+
         /// <summary>Vuelve a enviar los alojamientos y los textos (p. ej. al cambiar de idioma).</summary>
         public void Actualizar()
         {
@@ -197,6 +200,42 @@ namespace BungaloApp
                 return reservado ? "reserved" : "free";
             }
             return "unavailable";   // mantenimiento / limpieza
+        }
+
+        // Color de un recurso de la aplicación (#RRGGBB)
+        private static string Hex(string clave)
+        {
+            var b = Application.Current.TryFindResource(clave) as SolidColorBrush;
+            if (b == null) return "#000000";
+            return "#" + b.Color.R.ToString("X2") + b.Color.G.ToString("X2") + b.Color.B.ToString("X2");
+        }
+
+        private static string TextoSobre(string hex)
+        {
+            return ReferenceEquals(Paleta.TextoSobre(hex), Brushes.Black) ? "#000000" : "#FFFFFF";
+        }
+
+        // El mapa sigue el tema (claro / oscuro / alto contraste) y la paleta del modo daltónico
+        private static string TemaJson()
+        {
+            string modo = AppSettings.AltoContraste ? "hc" : AppSettings.Oscuro ? "dark" : "light";
+            var sb = new StringBuilder("{");
+            sb.Append("\"mode\":" + Q(modo));
+            sb.Append(",\"bg\":" + Q(Hex("AppBg")));
+            sb.Append(",\"panel\":" + Q(Hex("PanelBg")));
+            sb.Append(",\"text\":" + Q(Hex("TextBrush")));
+            sb.Append(",\"line\":" + Q(Hex("LineBrush")));
+            sb.Append(",\"btn\":" + Q(Hex("BtnBlueBg")));
+            sb.Append(",\"btnT\":" + Q(Hex("BtnBlueFg")));
+            sb.Append(",\"free\":" + Q(Paleta.Libre) + ",\"freeT\":" + Q(TextoSobre(Paleta.Libre)));
+            sb.Append(",\"occupied\":" + Q(Paleta.Ocupado) + ",\"occupiedT\":" + Q(TextoSobre(Paleta.Ocupado)));
+            sb.Append(",\"reserved\":" + Q(Paleta.Reservado) + ",\"reservedT\":" + Q(TextoSobre(Paleta.Reservado)));
+            sb.Append(",\"unavailable\":" + Q(Paleta.NoDisp) + ",\"unavailableT\":" + Q(TextoSobre(Paleta.NoDisp)));
+            sb.Append(",\"sym\":" + (Paleta.Simbolos ? "true" : "false"));
+            sb.Append(",\"symbols\":{\"free\":" + Q(Paleta.Simbolo("free")) + ",\"occupied\":" + Q(Paleta.Simbolo("occupied"))
+                      + ",\"reserved\":" + Q(Paleta.Simbolo("reserved")) + ",\"unavailable\":" + Q(Paleta.Simbolo("unavailable")) + "}");
+            sb.Append("}");
+            return sb.ToString();
         }
 
         private static string Q(string s)
@@ -264,11 +303,12 @@ namespace BungaloApp
                 sb.Append(",\"lng\":" + Num(a.Lng));
                 sb.Append(",\"cap\":" + a.CapacidadMax.ToString(CultureInfo.InvariantCulture));
                 sb.Append(",\"pers\":" + a.PersonasAlojadas.ToString(CultureInfo.InvariantCulture));
-                sb.Append(",\"price\":" + Q(a.PrecioNoche.ToString("0.##", CultureInfo.CurrentCulture) + " €"));
+                sb.Append(",\"price\":" + Q(Fmt.Dinero(a.PrecioNoche)));
                 sb.Append(",\"client\":" + Q(res != null ? res.Cliente : ""));
                 sb.Append("}");
             }
             sb.Append("]");
+            sb.Append(",\"theme\":" + TemaJson());
             if (ModoSeleccion)
             {
                 bool tiene = PuntoLat.HasValue && PuntoLng.HasValue;
@@ -372,24 +412,54 @@ namespace BungaloApp
 <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'></script>
 <style>
-html, body, #map { height: 100%; margin: 0; background: #e8eef2; font-family: 'Segoe UI', sans-serif; }
-.pin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.6);
+html, body, #map { height: 100%; margin: 0; background: var(--bg); font-family: 'Segoe UI', sans-serif; }
+:root { --bg: #e8eef2; --panel: #ffffff; --text: #1E1E1E; --line: #888888; --btn: #1A73E8; --btnT: #ffffff;
+        --free: #43A047; --freeT: #ffffff; --occupied: #E53935; --occupiedT: #ffffff;
+        --reserved: #FDD835; --reservedT: #333333; --unavailable: #757575; --unavailableT: #ffffff; }
+.pin { position: relative; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.6);
        color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-.free { background: #43A047; } .occupied { background: #E53935; } .reserved { background: #FDD835; color: #333; } .unavailable { background: #757575; }
-.pin.reserved { color: #333; }
-.pick { background: #1A73E8; }
-.hint { background: rgba(255,255,255,.93); padding: 6px 10px; border-radius: 4px; font-size: 12px; border: 1px solid #888; max-width: 340px; }
+.free { background: var(--free); color: var(--freeT); } .occupied { background: var(--occupied); color: var(--occupiedT); }
+.reserved { background: var(--reserved); color: var(--reservedT); } .unavailable { background: var(--unavailable); color: var(--unavailableT); }
+.sym { position: absolute; top: -8px; right: -8px; width: 15px; height: 15px; border-radius: 50%; background: #fff; color: #000;
+       border: 2px solid #000; font-size: 10px; line-height: 11px; text-align: center; font-weight: 800; box-sizing: border-box; }
+.pick { background: #1A73E8; color: #fff; }
+.hint { background: var(--panel); color: var(--text); padding: 6px 10px; border-radius: 4px; font-size: 12px; border: 1px solid var(--line); max-width: 340px; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
+body.dk .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+body.hc .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) grayscale(100%) brightness(85%) contrast(150%); }
+body.sat .leaflet-tile-pane { filter: none !important; }
+body.dk .leaflet-bar a, body.dk .leaflet-control-layers { background: var(--panel); color: var(--text); border-color: var(--line); }
+body.dk .leaflet-control-attribution { background: rgba(0,0,0,.7); color: #ddd; }
+body.dk .leaflet-control-attribution a { color: #8ab4f8; }
+body.dk .leaflet-control-scale-line { background: rgba(0,0,0,.65); color: #eee; border-color: #eee; }
+body.hc .leaflet-popup-content-wrapper { border: 2px solid var(--line); }
+body.hc .pin { border-color: #000; box-shadow: 0 0 0 2px #fff; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
 .pop b { font-size: 14px; }
 .pop table { border-collapse: collapse; margin-top: 4px; }
 .pop td { padding: 1px 10px 1px 0; font-size: 12px; }
-.pop button { margin-top: 8px; width: 100%; padding: 6px; background: #1A73E8; color: #fff; border: 0; border-radius: 3px; font-weight: 700; cursor: pointer; }
+.pop button { margin-top: 8px; width: 100%; padding: 6px; background: var(--btn); color: var(--btnT); border: 0; border-radius: 3px; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
 <div id='map'></div>
 <script>
 var map, markers, osm, sat, layersCtl, items = [], labels = {}, dibujado = false, pickMode = false, pickMarker = null;
+var theme = null, satOn = false;
+
+// Aplica los colores del tema y de la paleta (modo daltónico) que manda la aplicación
+function aplicarTema() {
+  if (!theme) return;
+  var r = document.documentElement.style;
+  r.setProperty('--bg', theme.bg); r.setProperty('--panel', theme.panel); r.setProperty('--text', theme.text); r.setProperty('--line', theme.line);
+  r.setProperty('--btn', theme.btn); r.setProperty('--btnT', theme.btnT);
+  ['free', 'occupied', 'reserved', 'unavailable'].forEach(function (k) {
+    r.setProperty('--' + k, theme[k]); r.setProperty('--' + k + 'T', theme[k + 'T']);
+  });
+  document.body.className = (theme.mode === 'light' ? '' : 'dk') + (theme.mode === 'hc' ? ' hc' : '') + (satOn ? ' sat' : '');
+}
+
+function simbolo(estado) { return (theme && theme.sym) ? theme.symbols[estado] : ''; }
 
 function post(m) { window.chrome.webview.postMessage(m); }
 
@@ -406,7 +476,7 @@ function fit() {
 }
 
 function popup(it) {
-  var h = `<div class='pop'><b>${esc(it.name)}</b><br><span class='dot ${it.state}'></span>${esc(it.stateText)}<table>` +
+  var h = `<div class='pop'><b>${esc(it.name)}</b><br><span class='dot ${it.state}'></span>${simbolo(it.state) ? esc(simbolo(it.state)) + ' ' : ''}${esc(it.stateText)}<table>` +
     `<tr><td>${esc(labels.type)}</td><td>${esc(it.typeText)}</td></tr>` +
     `<tr><td>${esc(labels.capacity)}</td><td>${it.pers}/${it.cap}</td></tr>` +
     `<tr><td>${esc(labels.price)}</td><td>${esc(it.price)}</td></tr>`;
@@ -417,6 +487,8 @@ function popup(it) {
 }
 
 function render(d) {
+  theme = d.theme || theme;
+  aplicarTema();
   labels = d.labels;
   items = d.items;
   pickMode = !!d.pick;
@@ -432,7 +504,7 @@ function render(d) {
   items.forEach(function (it) {
     var icon = L.divIcon({
       className: '',
-      html: `<div class='pin ${it.state}'>${esc(it.kind)}</div>`,
+      html: `<div class='pin ${it.state}'>${esc(it.kind)}${simbolo(it.state) ? `<span class='sym'>${esc(simbolo(it.state))}</span>` : ''}</div>`,
       iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
     });
     L.marker([it.lat, it.lng], { icon: icon, title: it.name }).bindPopup(popup(it)).addTo(markers);
@@ -498,6 +570,7 @@ function init() {
     var c = map.getCenter();
     post('view:' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + ',' + map.getZoom());
   });
+  map.on('baselayerchange', function (e) { satOn = (e.layer === sat); aplicarTema(); });
   map.on('popupopen', function (e) {
     var b = e.popup.getElement().querySelector('button');
     if (b) b.onclick = function () { post('open:' + b.getAttribute('data-n')); };

@@ -1,4 +1,4 @@
-<Application x:Class="BungaloApp.App"
+﻿<Application x:Class="BungaloApp.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:BungaloApp"
@@ -17,6 +17,28 @@
         <SolidColorBrush x:Key="InputBg" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="InputText" Color="#1E1E1E"/>
         <SolidColorBrush x:Key="InputBorder" Color="#7A7A7A"/>
+        <SolidColorBrush x:Key="SelBg" Color="#1A73E8"/>
+        <SolidColorBrush x:Key="SelText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SelSoft" Color="#445DADE2"/>
+        <SolidColorBrush x:Key="AccentBg" Color="#5DADE2"/>
+        <SolidColorBrush x:Key="AccentText" Color="#000000"/>
+        <SolidColorBrush x:Key="LinkBrush" Color="#0B57D0"/>
+        <SolidColorBrush x:Key="ErrBrush" Color="#D32F2F"/>
+        <SolidColorBrush x:Key="BtnBlueBg" Color="#1A73E8"/>
+        <SolidColorBrush x:Key="BtnBlueFg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="BtnRedBg" Color="#D32F2F"/>
+        <SolidColorBrush x:Key="BtnRedFg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="BtnGrayBg" Color="#D0D0D0"/>
+        <SolidColorBrush x:Key="BtnGrayFg" Color="#000000"/>
+        <SolidColorBrush x:Key="BtnBorder" Color="#000000"/>
+        <!-- Colores de estado (los cambia el modo daltónico) -->
+        <SolidColorBrush x:Key="ColLibre" Color="#4CAF50"/>
+        <SolidColorBrush x:Key="ColOcupado" Color="#E53935"/>
+        <SolidColorBrush x:Key="ColReservado" Color="#FDD835"/>
+        <SolidColorBrush x:Key="ColNoDisp" Color="#757575"/>
+        <SolidColorBrush x:Key="ColOk" Color="#2E9E4F"/>
+        <SolidColorBrush x:Key="ColWarn" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="ColBad" Color="#D32F2F"/>
 
         <!-- Tarjeta con borde estilo boceto -->
         <Style x:Key="Card" TargetType="Border">
@@ -48,9 +70,9 @@
 
         <!-- Botones con sombra dura estilo boceto -->
         <Style x:Key="BtnBase" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource BtnBlueFg}"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BtnBorder}"/>
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="Padding" Value="14,6"/>
             <Setter Property="Margin" Value="5"/>
@@ -62,14 +84,16 @@
             </Setter>
         </Style>
         <Style x:Key="BtnAzul" TargetType="Button" BasedOn="{StaticResource BtnBase}">
-            <Setter Property="Background" Value="#1A73E8"/>
+            <Setter Property="Background" Value="{DynamicResource BtnBlueBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BtnBlueFg}"/>
         </Style>
         <Style x:Key="BtnRojo" TargetType="Button" BasedOn="{StaticResource BtnBase}">
-            <Setter Property="Background" Value="#D32F2F"/>
+            <Setter Property="Background" Value="{DynamicResource BtnRedBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BtnRedFg}"/>
         </Style>
         <Style x:Key="BtnGris" TargetType="Button" BasedOn="{StaticResource BtnBase}">
-            <Setter Property="Background" Value="#D0D0D0"/>
-            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Background" Value="{DynamicResource BtnGrayBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BtnGrayFg}"/>
         </Style>
 
         <!-- Tablas (siguen el tema claro/oscuro) -->
@@ -106,9 +130,9 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#1A73E8"/>
-                    <Setter Property="BorderBrush" Value="#1A73E8"/>
-                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="Background" Value="{DynamicResource SelBg}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource SelBg}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SelText}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -217,11 +241,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#445DADE2"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SelSoft}"/>
                             </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1A73E8"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SelBg}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource SelText}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -260,8 +284,8 @@
                                 <Setter TargetName="bd" Property="Background" Value="#335DADE2"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#5DADE2"/>
-                                <Setter Property="Foreground" Value="Black"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBg}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -299,6 +323,85 @@
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         </Style>
 
+        <!-- Barras de desplazamiento que siguen el tema (las de Windows son blancas y deslumbran en modo oscuro) -->
+        <Style x:Key="ScrollThumbStyle" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="bd" CornerRadius="4" Margin="2" Background="{DynamicResource MutedBrush}"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ScrollPageButtonStyle" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="ScrollVerticalTemplate" TargetType="ScrollBar">
+            <Border Background="{TemplateBinding Background}" Width="14">
+                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPageButtonStyle}"/>
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource ScrollThumbStyle}"/>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPageButtonStyle}"/>
+                    </Track.IncreaseRepeatButton>
+                </Track>
+            </Border>
+        </ControlTemplate>
+        <ControlTemplate x:Key="ScrollHorizontalTemplate" TargetType="ScrollBar">
+            <Border Background="{TemplateBinding Background}" Height="14">
+                <Track x:Name="PART_Track">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource ScrollPageButtonStyle}"/>
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource ScrollThumbStyle}"/>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource ScrollPageButtonStyle}"/>
+                    </Track.IncreaseRepeatButton>
+                </Track>
+            </Border>
+        </ControlTemplate>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="{DynamicResource AltRowBg}"/>
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="MinWidth" Value="14"/>
+            <Setter Property="Template" Value="{StaticResource ScrollVerticalTemplate}"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="14"/>
+                    <Setter Property="MinHeight" Value="14"/>
+                    <Setter Property="Template" Value="{StaticResource ScrollHorizontalTemplate}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource LinkBrush}"/>
+        </Style>
+
         <!-- Botón de día de la semana (disponibilidad del personal) -->
         <Style x:Key="DiaToggle" TargetType="ToggleButton">
             <Setter Property="Width" Value="34"/>
@@ -315,12 +418,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1A73E8"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="Black"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SelBg}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource SelText}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#1A73E8"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource SelBg}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

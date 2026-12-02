@@ -84,10 +84,11 @@ namespace BungaloApp
         }
 
         /// <summary>Muestra la imagen o, si no hay, el cuadro «Sin imagen».</summary>
-        public static void PonerImagen(Image img, UIElement sinImagen, ImageSource src)
+        /// <summary>Pone la foto. Si no hay foto, el cuadro de la imagen simplemente NO aparece (no se muestra ningún texto).</summary>
+        public static void PonerImagen(Image img, UIElement marco, ImageSource src)
         {
             img.Source = src;
-            sinImagen.Visibility = src == null ? Visibility.Visible : Visibility.Collapsed;
+            marco.Visibility = src == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
         public static Brush Rec(string clave)
