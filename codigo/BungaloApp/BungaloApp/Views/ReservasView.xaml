@@ -1,4 +1,4 @@
-<UserControl x:Class="BungaloApp.ReservasView"
+﻿<UserControl x:Class="BungaloApp.ReservasView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:BungaloApp">
@@ -15,13 +15,13 @@
                 <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,8">
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock Text="BUSCAR" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                        <TextBox x:Name="txtBuscar" Width="260" Height="28" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de cliente, ID de reserva o alojamiento (ej. B101)" TextChanged="Filtro_Changed"/>
+                        <TextBox x:Name="txtBuscar" Width="260" Height="30" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de cliente, ID de reserva o alojamiento (ej. B101)" TextChanged="Filtro_Changed"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock Text="ESTADO" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
-                        <ComboBox x:Name="cmbFiltroEstado" Width="140" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado de reserva"/>
+                        <ComboBox x:Name="cmbFiltroEstado" Width="160" Height="30" SelectionChanged="Filtro_Changed" ToolTip="Filtrar por estado de reserva"/>
                     </StackPanel>
-                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="8,2" Click="LimpiarFiltros_Click" ToolTip="Vaciar la búsqueda y los filtros"/>
+                    <Button Content="Limpiar filtros" Style="{StaticResource BtnGris}" VerticalAlignment="Bottom" Height="30" Margin="6,0,0,0" Padding="10,2" Click="LimpiarFiltros_Click" ToolTip="Vaciar la búsqueda y los filtros"/>
                 </WrapPanel>
                 <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>

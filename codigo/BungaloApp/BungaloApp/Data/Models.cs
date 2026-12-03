@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Linq;
 
 namespace BungaloApp
 {
@@ -40,7 +41,17 @@ namespace BungaloApp
         public string Estado { get; set; }          // Disponible, Ocupado, En Mantenimiento, Esp. Limpieza
         public bool Limpio { get; set; }
         public int CapacidadMax { get; set; }
-        public int PersonasAlojadas { get; set; }
+        /// <summary>Solo informativo: personas de las reservas confirmadas de este alojamiento que están en vigor hoy.</summary>
+        public int PersonasAlojadas
+        {
+            get
+            {
+                DateTime hoy = DateTime.Today;
+                return DataStore.Reservas
+                    .Where(r => r.Alojamiento == Nombre && r.Estado == "Confirmada" && r.FechaEntrada.Date <= hoy && hoy < r.FechaSalida.Date)
+                    .Sum(r => r.Adultos + r.Ninos + r.Bebes);
+            }
+        }
         // Tarifa por noche según la temporada (el enunciado pide tarifas distintas en temporada baja, media y alta)
         public decimal PrecioBaja { get; set; }
         public decimal PrecioMedia { get; set; }

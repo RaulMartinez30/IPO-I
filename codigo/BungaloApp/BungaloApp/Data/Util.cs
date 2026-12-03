@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -190,7 +190,7 @@ namespace BungaloApp
             Control pintar = Pintable(campo);
             if (campo.Resources["errPrev"] == null)
                 campo.Resources["errPrev"] = pintar.ReadLocalValue(Control.BorderBrushProperty);
-            pintar.BorderBrush = Brushes.Red;
+            pintar.BorderBrush = (Brush)Application.Current.Resources["ErrBrush"];
 
             EnganchaQuitar(campo);
             if (enfocar)

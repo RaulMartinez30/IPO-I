@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -803,7 +803,10 @@ namespace BungaloApp
             "Hora de entrada", "Check-in time",
             "Ejemplo con los formatos elegidos", "Example with the chosen formats",
             "Las tasas de cambio son orientativas", "Exchange rates are approximate",
-            "CLIENTE", "CLIENT"
+            "CLIENTE", "CLIENT",
+
+            // Ronda 5
+            "Dato informativo: se calcula con las personas de las reservas confirmadas que están en vigor hoy en este alojamiento", "Informative only: calculated from the people in the confirmed bookings that are in force today in this accommodation"
         };
 
         private static Dictionary<string, string> toEn, toEs;

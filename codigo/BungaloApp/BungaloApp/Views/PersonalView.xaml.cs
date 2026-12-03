@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -215,7 +215,7 @@ namespace BungaloApp
 
         private void ActualizarEstadoForm()
         {
-            if (nuevo) estadoForm.Poner(Loc.T("frmNuevoEmp"), "#1A73E8");
+            if (nuevo) estadoForm.Poner(Loc.T("frmNuevoEmp"), Paleta.Primario);
             else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), Paleta.Aviso);
             else estadoForm.Poner(Loc.T("frmGuardado"), Paleta.Ok);
         }

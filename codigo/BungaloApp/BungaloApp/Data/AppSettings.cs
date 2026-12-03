@@ -144,6 +144,20 @@ namespace BungaloApp
             r["ColReservado"] = B(Paleta.Reservado); r["ColNoDisp"] = B(Paleta.NoDisp);
             r["ColOk"] = B(Paleta.Ok); r["ColWarn"] = B(Paleta.Aviso); r["ColBad"] = B(Paleta.Malo);
 
+            // Modo daltónico: además de los colores de estado, cambian los de TODA la interfaz
+            // (selección, botones azul y rojo, pestañas, enlaces, errores y acentos).
+            if (Paleta.Daltonico && !AltoContraste)
+            {
+                string pt = Paleta.TextoSobreHex(Paleta.Primario);
+                r["SelBg"] = B(Paleta.Primario); r["SelText"] = B(pt);
+                r["SelSoft"] = B("#44" + Paleta.Primario.Substring(1));
+                r["AccentBg"] = B(Paleta.PrimarioSuave); r["AccentText"] = B(Paleta.TextoSobreHex(Paleta.PrimarioSuave));
+                r["BtnBlueBg"] = B(Paleta.Primario); r["BtnBlueFg"] = B(pt);
+                r["BtnRedBg"] = B(Paleta.Malo); r["BtnRedFg"] = B(Paleta.TextoSobreHex(Paleta.Malo));
+                r["ErrBrush"] = B(Paleta.Malo);
+                r["LinkBrush"] = B(Oscuro ? Paleta.PrimarioSuave : Paleta.Primario);
+            }
+
             AplicarLenguaje();
             foreach (Window w in Application.Current.Windows)
             {
@@ -193,21 +207,31 @@ namespace BungaloApp
         public static string Ok = "#2E9E4F", Aviso = "#F59E0B", Malo = "#D32F2F";
         /// <summary>Si es true, además del color se añade un símbolo (✓ ✕ ◐ –) para no depender solo del color.</summary>
         public static bool Simbolos;
+        /// <summary>Color principal de la interfaz (selección, botones azules, pestañas) y su versión clara.</summary>
+        public static string Primario = "#1A73E8", PrimarioSuave = "#5DADE2";
+        /// <summary>True si hay un modo daltónico activo.</summary>
+        public static bool Daltonico;
 
         public static void Calcular()
         {
             string m = AppSettings.ModoDaltonico;
             bool osc = AppSettings.Oscuro;
             Simbolos = true;
+            Daltonico = false;
+            Primario = "#1A73E8"; PrimarioSuave = "#5DADE2";
 
             if (m == "Protanopia" || m == "Deuteranopia")
             {
+                Daltonico = true;
+                Primario = "#0072B2"; PrimarioSuave = "#56B4E9";
                 // Paleta Okabe-Ito: se distingue bien con ceguera al rojo o al verde (azul / naranja / amarillo)
                 Libre = "#0072B2"; Ocupado = "#D55E00"; Reservado = "#F0E442"; NoDisp = "#7F7F7F";
                 Ok = osc ? "#56B4E9" : "#0072B2"; Aviso = osc ? "#F0E442" : "#B07A00"; Malo = osc ? "#FF9A52" : "#C24E00";
             }
             else if (m == "Tritanopia")
             {
+                Daltonico = true;
+                Primario = "#00695C"; PrimarioSuave = "#4DB6AC";
                 // Con tritanopia se confunden azul/verde y amarillo/violeta: se juega con rojo, verde oscuro y claridad
                 Libre = "#00695C"; Ocupado = "#E53935"; Reservado = "#FFEE58"; NoDisp = "#9E9E9E";
                 Ok = osc ? "#4DB6AC" : "#00695C"; Aviso = osc ? "#FFE082" : "#8D6E00"; Malo = osc ? "#FF7B7B" : "#C62828";
@@ -233,6 +257,11 @@ namespace BungaloApp
             Color c = Col(hex);
             double lum = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255.0;
             return lum > 0.6 ? Brushes.Black : Brushes.White;
+        }
+
+        public static string TextoSobreHex(string hex)
+        {
+            return ReferenceEquals(TextoSobre(hex), Brushes.Black) ? "#000000" : "#FFFFFF";
         }
 
         /// <summary>Símbolo del estado de un alojamiento en el mapa: free / occupied / reserved / unavailable.</summary>

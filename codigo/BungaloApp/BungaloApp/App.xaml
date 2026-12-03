@@ -277,7 +277,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Border x:Name="bd" Background="Transparent" Padding="{TemplateBinding Padding}" Margin="0,0,0,2">
-                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            <ContentPresenter x:Name="hdr" ContentSource="Header" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource TextBrush}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -285,7 +286,7 @@
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBg}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+                                <Setter TargetName="hdr" Property="TextElement.Foreground" Value="{DynamicResource AccentText}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

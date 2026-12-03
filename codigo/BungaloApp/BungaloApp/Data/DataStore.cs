@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -78,7 +78,7 @@ namespace BungaloApp
         {
             return new Alojamiento
             {
-                Nombre = n, Tipo = t, Estado = estado, Limpio = limpio, CapacidadMax = cap, PersonasAlojadas = pers,
+                Nombre = n, Tipo = t, Estado = estado, Limpio = limpio, CapacidadMax = cap,
                 PrecioBaja = precio, PrecioMedia = Math.Round(precio * 1.25m), PrecioAlta = Math.Round(precio * 1.6m), Tamano = m2, Descripcion = desc, Temporada = "Baja", Ubicacion = "", Notas = "",
                 Wifi = true, Aire = t != "Parcela", Lavadora = t == "Bungalow", Tv = t != "Parcela", Mascotas = t != "Cabaña"
             };

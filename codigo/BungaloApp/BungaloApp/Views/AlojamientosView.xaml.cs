@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -42,12 +42,8 @@ namespace BungaloApp
 
             Util.Filtrar(txtNombre, @"^[\p{L}\d \-]{0,20}$");
 
-            // Las personas alojadas nunca pueden superar la capacidad máxima
-            nbCap.ValorCambiado += (s, e) =>
-            {
-                nbPers.Maximo = nbCap.Valor;
-                nbPers.Valor = nbPers.Valor;
-            };
+            // «Personas alojadas» es solo informativo: se muestra junto a la capacidad que se esté editando
+            nbCap.ValorCambiado += (s, e) => ActualizarPersonas();
 
             vista = CollectionViewSource.GetDefaultView(DataStore.Alojamientos);
             vista.Filter = Filtrar;
@@ -145,7 +141,7 @@ namespace BungaloApp
         {
             Mostrar(new Alojamiento
             {
-                Nombre = "", Tipo = "Bungalow", Estado = "Disponible", Limpio = true, CapacidadMax = 4, PersonasAlojadas = 0,
+                Nombre = "", Tipo = "Bungalow", Estado = "Disponible", Limpio = true, CapacidadMax = 4,
                 PrecioBaja = 50, PrecioMedia = 65, PrecioAlta = 80, Tamano = 20, Temporada = "Baja", Ubicacion = "", Descripcion = "", Notas = "", Wifi = true
             });
         }
@@ -165,8 +161,8 @@ namespace BungaloApp
             txtNombre.Text = a.Nombre;
             cmbTipo.SelectedItem = a.Tipo;
             nbCap.Valor = a.CapacidadMax;
-            nbPers.Maximo = nbCap.Valor;
-            nbPers.Valor = a.PersonasAlojadas;
+            personasActuales = nuevo ? 0 : a.PersonasAlojadas;
+            ActualizarPersonas();
             nbPrecioBaja.Valor = a.PrecioBaja;
             nbPrecioMedia.Valor = a.PrecioMedia;
             nbPrecioAlta.Valor = a.PrecioAlta;
@@ -195,9 +191,17 @@ namespace BungaloApp
 
         private void ActualizarEstadoForm()
         {
-            if (nuevo) estadoForm.Poner(Loc.T("frmNuevoAloj"), "#1A73E8");
+            if (nuevo) estadoForm.Poner(Loc.T("frmNuevoAloj"), Paleta.Primario);
             else if (sucio) estadoForm.Poner(Loc.T("frmModificando"), Paleta.Aviso);
             else estadoForm.Poner(Loc.T("frmGuardado"), Paleta.Ok);
+        }
+
+        private int personasActuales;
+
+        // Dato informativo calculado a partir de las reservas (no se edita)
+        private void ActualizarPersonas()
+        {
+            lblPersonas.Text = personasActuales + " / " + (int)nbCap.Valor;
         }
 
         private void ActualizarEstadoUI()
@@ -214,7 +218,7 @@ namespace BungaloApp
             if (sin)
             {
                 lblCoords.Text = Loc.T("mapSinUbicar");
-                lblCoords.Foreground = System.Windows.Media.Brushes.DarkOrange;
+                lblCoords.Foreground = new System.Windows.Media.SolidColorBrush(Paleta.Col(Paleta.Aviso));
                 lblCoords.ToolTip = null;
                 btnUbicarMapa.Content = Loc.Translate("📍 Ubicar en el mapa");
             }
@@ -336,7 +340,6 @@ namespace BungaloApp
             if (cmbTipo.SelectedItem == null) err(cmbTipo, Loc.T("vAlojTipo"));
 
             // las cajas numéricas ya limitan los valores; esto es solo una red de seguridad
-            if (nbPers.Valor > nbCap.Valor) err(nbPers, Loc.T("vAlojPers"));
 
             // coherencia de tarifas por temporada: baja ≤ media ≤ alta
             if (nbPrecioMedia.Valor < nbPrecioBaja.Valor) err(nbPrecioMedia, Loc.T("vTarifaOrden"));
@@ -360,7 +363,6 @@ namespace BungaloApp
             a.Tipo = (string)cmbTipo.SelectedItem;
             a.Estado = estadoTmp; a.Limpio = limpioTmp;
             a.CapacidadMax = (int)nbCap.Valor;
-            a.PersonasAlojadas = (int)nbPers.Valor;
             a.PrecioBaja = nbPrecioBaja.Valor;
             a.PrecioMedia = nbPrecioMedia.Valor;
             a.PrecioAlta = nbPrecioAlta.Valor;

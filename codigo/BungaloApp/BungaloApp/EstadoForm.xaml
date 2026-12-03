@@ -1,7 +1,7 @@
-<UserControl x:Class="BungaloApp.EstadoForm"
+﻿<UserControl x:Class="BungaloApp.EstadoForm"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border x:Name="bd" CornerRadius="10" Padding="12,3" Background="#1A73E8" HorizontalAlignment="Center"
+    <Border x:Name="bd" CornerRadius="10" Padding="12,3" Background="{DynamicResource SelBg}" HorizontalAlignment="Center"
             ToolTip="Indica si el formulario tiene cambios sin guardar">
         <TextBlock x:Name="txt" Foreground="White" FontSize="11" FontWeight="Bold"/>
     </Border>
